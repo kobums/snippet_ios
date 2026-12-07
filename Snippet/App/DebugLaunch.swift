@@ -34,8 +34,10 @@ enum DebugLaunch {
     /// `-debugFocus <name>` — 화면이 뜬 뒤 해당 입력창에 포커스를 준다.
     static let focus = UserDefaults.standard.string(forKey: "debugFocus")
 
+    /// id는 서버에 있을 수 없는 값으로 둔다. 실기기 Debug 빌드는 운영 서버를 쓰므로,
+    /// 실제 id를 쓰면 이 화면에서 누른 저장이 로그인한 계정의 책에 그대로 반영된다.
     static let sampleBook = UserBookDto(
-        id: 1, bookId: 1, title: "데미안", author: "헤르만 헤세",
+        id: -1, bookId: -1, title: "데미안", author: "헤르만 헤세",
         coverUrl: "", type: .have, status: .reading,
         readPage: 120, totalPage: 248,
         createDate: "2024-01-01", startDate: "2024-01-01",
@@ -76,7 +78,7 @@ struct DebugScreenHost: View {
             .onAppear {
                 guard timer.status == .idle else { return }
                 timer.start(
-                    userBookId: 1,
+                    userBookId: DebugLaunch.sampleBook.id,
                     startPage: DebugLaunch.sampleBook.readPage,
                     bookTitle: DebugLaunch.sampleBook.title,
                     totalPage: DebugLaunch.sampleBook.totalPage

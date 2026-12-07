@@ -10,7 +10,6 @@
 		0AED1AF3BF66C92174008AB9 /* InputDismissalUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 434CD75EECEA1A2468170154 /* InputDismissalUITests.swift */; };
 		4EB868953012EFFC000CD189 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 4EB868943012EFFC000CD189 /* FirebaseCore */; };
 		4EB868973012EFFC000CD189 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 4EB868963012EFFC000CD189 /* FirebaseMessaging */; };
-		DC18DD10AB43EBF237228243 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E1BA57F4938567BE53D2904C /* Foundation.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -27,7 +26,6 @@
 		434CD75EECEA1A2468170154 /* InputDismissalUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InputDismissalUITests.swift; sourceTree = "<group>"; };
 		AA0000000000000000000005 /* Snippet.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Snippet.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AB8C6139BD55A760DC2620DA /* SnippetUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SnippetUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		E1BA57F4938567BE53D2904C /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -54,7 +52,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				DC18DD10AB43EBF237228243 /* Foundation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -70,20 +67,11 @@
 			path = SnippetUITests;
 			sourceTree = "<group>";
 		};
-		23BF32CBE4DB302249B6EAC8 /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				C030394E89C7118DAC999D00 /* iOS */,
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
 		AA0000000000000000000003 = {
 			isa = PBXGroup;
 			children = (
 				AA0000000000000000000001 /* Snippet */,
 				AA0000000000000000000004 /* Products */,
-				23BF32CBE4DB302249B6EAC8 /* Frameworks */,
 				0F7610031692FD3044723DB5 /* SnippetUITests */,
 			);
 			sourceTree = "<group>";
@@ -95,14 +83,6 @@
 				AB8C6139BD55A760DC2620DA /* SnippetUITests.xctest */,
 			);
 			name = Products;
-			sourceTree = "<group>";
-		};
-		C030394E89C7118DAC999D00 /* iOS */ = {
-			isa = PBXGroup;
-			children = (
-				E1BA57F4938567BE53D2904C /* Foundation.framework */,
-			);
-			name = iOS;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
