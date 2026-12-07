@@ -7,7 +7,7 @@ import SwiftUI
 //
 //   xcrun simctl launch <UDID> com.gowoobro.snippet -debugScreen bookDetail -debugFocus bookPage
 //
-// -debugScreen : bookDetail | sessionComplete | addRecord | addSuggestion
+// -debugScreen : bookDetail | sessionComplete | addRecord | addSuggestion | readingGoal | login | register
 // -debugFocus  : bookPage | sessionEndPage | recordBody | recordPage | suggestionContent
 
 extension View {
@@ -51,6 +51,7 @@ struct DebugScreenHost: View {
     @State private var themeManager = ThemeManager()
     @State private var libraryViewModel = LibraryViewModel()
     @State private var timer = ReadingTimer()
+    @State private var dashboardViewModel = DashboardViewModel()
 
     var body: some View {
         content
@@ -74,7 +75,12 @@ struct DebugScreenHost: View {
             )
             .onAppear {
                 guard timer.status == .idle else { return }
-                timer.start(userBookId: 1, startPage: DebugLaunch.sampleBook.readPage, bookTitle: DebugLaunch.sampleBook.title)
+                timer.start(
+                    userBookId: 1,
+                    startPage: DebugLaunch.sampleBook.readPage,
+                    bookTitle: DebugLaunch.sampleBook.title,
+                    totalPage: DebugLaunch.sampleBook.totalPage
+                )
                 timer.prepareFinish()
                 // 다음 일반 실행에서 "이어 읽기" 제안이 뜨지 않게 영속 스냅샷을 지운다.
                 ReadingTimer.clearPersistedSession()
@@ -84,6 +90,15 @@ struct DebugScreenHost: View {
         case "addSuggestion":
             NavigationStack {
                 AddSuggestionView()
+            }
+        case "readingGoal":
+            ReadingGoalCard(vm: dashboardViewModel)
+                .padding()
+        case "login":
+            LoginView()
+        case "register":
+            NavigationStack {
+                RegisterView()
             }
         default:
             Text("알 수 없는 -debugScreen: \(screen)")
