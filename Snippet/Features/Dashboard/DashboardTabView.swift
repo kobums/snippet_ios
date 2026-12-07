@@ -445,11 +445,17 @@ private struct DashboardLibrarySection: View {
 
 // MARK: - 독서 목표 카드
 
-private struct ReadingGoalCard: View {
+struct ReadingGoalCard: View {
 
     @Bindable var vm: DashboardViewModel
     @State private var showGoalDialog = false
     @State private var goalInput = ""
+
+    /// 입력값이 1 이상의 숫자일 때만 그 값. 빈 값·0·숫자가 아닌 입력은 nil.
+    private var validGoal: Int? {
+        guard let n = Int(goalInput.trimmingCharacters(in: .whitespaces)), n > 0 else { return nil }
+        return n
+    }
 
     private var goal: ReadingGoalDto { vm.readingGoal }
 
@@ -499,13 +505,15 @@ private struct ReadingGoalCard: View {
             TextField("목표 권수", text: $goalInput)
                 .keyboardType(.numberPad)
             Button("저장") {
-                if let n = Int(goalInput), n > 0 {
+                if let n = validGoal {
                     Task { await vm.updateGoal(targetBooks: n) }
                 }
             }
+            // 예전엔 빈 값·0으로 저장을 누르면 아무 안내 없이 닫혔다 — 저장할 수 없는 값이면 버튼을 막는다.
+            .disabled(validGoal == nil)
             Button("취소", role: .cancel) {}
         } message: {
-            Text("올해 완독하고 싶은 책의 권수를 입력하세요.")
+            Text("올해 완독하고 싶은 책의 권수를 1 이상으로 입력하세요.")
         }
     }
 }

@@ -13,6 +13,8 @@ struct ReadingTimerView: View {
     let userBookId: Int
     let startPage: Int
     let bookTitle: String
+    /// 책의 전체 페이지(모르면 0). 복구 모드에서는 영속 스냅샷의 값을 쓴다.
+    let totalPage: Int
     let recovering: Bool            // 복구 모드: 카운트다운 생략 + 영속 세션 재개
     let onDismiss: () -> Void       // 포기 또는 세션 완료 후 호출
 
@@ -20,12 +22,14 @@ struct ReadingTimerView: View {
         userBookId: Int,
         startPage: Int,
         bookTitle: String,
+        totalPage: Int = 0,
         recovering: Bool = false,
         onDismiss: @escaping () -> Void
     ) {
         self.userBookId = userBookId
         self.startPage = startPage
         self.bookTitle = bookTitle
+        self.totalPage = totalPage
         self.recovering = recovering
         self.onDismiss = onDismiss
         // 복구 모드는 카운트다운 오버레이가 한 프레임도 비치지 않게 초기값부터 nil
@@ -222,7 +226,7 @@ struct ReadingTimerView: View {
 
         // 카운트다운 완료 → 세션 시작
         await LocalNotifications.requestAuthorization()
-        timer.start(userBookId: userBookId, startPage: startPage, bookTitle: bookTitle)
+        timer.start(userBookId: userBookId, startPage: startPage, bookTitle: bookTitle, totalPage: totalPage)
     }
 
     // MARK: - 포맷

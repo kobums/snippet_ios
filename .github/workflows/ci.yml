@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# 저장소 설정이 바뀌어도 이 워크플로는 읽기 권한만 갖는다.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # PR에서는 새 커밋이 오면 이전 실행을 취소한다. main은 커밋마다 결과를 남긴다.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    # 배포 타깃이 iOS 26이라 Xcode 26이 필요하다.
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      # GoogleService-Info.plist는 저장소에 없다(.gitignore). 없으면 FirebaseApp.configure()가 실행 직후
+      # 죽으므로, 형식만 맞춘 가짜 설정을 넣는다. 실제 Firebase 프로젝트와는 무관하다.
+      - name: Stub Firebase config
+        run: cp .github/GoogleService-Info.ci.plist Snippet/GoogleService-Info.plist
+
+      # 빌드 + UI 테스트(SnippetUITests). 테스트는 Debug 전용 실행 인자로 화면을 띄우므로 로그인·서버가 필요 없다.
+      - name: Build and test
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project Snippet.xcodeproj \
+            -scheme Snippet \
+            -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
+            -parallel-testing-enabled NO \
+            -resultBundlePath TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: TestResults
+          path: TestResults.xcresult

@@ -16,6 +16,13 @@ extension RecordType {
     }
 }
 
+/// 기록 폼의 입력창. 포커스는 화면(Add/Edit)이 소유해 키보드 '완료' 버튼과 연결한다.
+enum RecordFormField: Hashable {
+    case body
+    case tag
+    case page
+}
+
 /// 내용 섹션 — OCR 진입 버튼 + 플레이스홀더 딸린 TextEditor 카드.
 /// OCR 방식 선택 다이얼로그는 내부에서 소유하고, 선택 결과만 카메라/사진 바인딩으로 알린다.
 struct RecordContentSection: View {
@@ -24,6 +31,8 @@ struct RecordContentSection: View {
     let placeholder: String
     @Binding var showCameraPicker: Bool
     @Binding var showPhotoPicker: Bool
+
+    var focusedField: FocusState<RecordFormField?>.Binding
 
     @State private var showOCRSourceDialog = false
 
@@ -41,6 +50,8 @@ struct RecordContentSection: View {
                 TextEditor(text: $bodyText)
                     .scrollContentBackground(.hidden)
                     .frame(minHeight: 160)
+                    .focused(focusedField, equals: .body)
+                    .debugAutoFocus("recordBody", focusedField, value: .body)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .overlay(alignment: .topLeading) {
@@ -85,6 +96,7 @@ struct RecordDetailFieldsSection: View {
 
     @Binding var tagText: String
     @Binding var pageText: String
+    var focusedField: FocusState<RecordFormField?>.Binding
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -97,6 +109,8 @@ struct RecordDetailFieldsSection: View {
                         .foregroundStyle(.tertiary)
                     TextField("태그", text: $tagText)
                         .autocorrectionDisabled()
+                        .submitLabel(.done)
+                        .focused(focusedField, equals: .tag)
                 }
 
                 Divider()
@@ -108,6 +122,8 @@ struct RecordDetailFieldsSection: View {
                         .foregroundStyle(.tertiary)
                     TextField("페이지", text: $pageText)
                         .keyboardType(.numberPad)
+                        .focused(focusedField, equals: .page)
+                        .debugAutoFocus("recordPage", focusedField, value: .page)
                         .frame(width: 70)
                 }
             }

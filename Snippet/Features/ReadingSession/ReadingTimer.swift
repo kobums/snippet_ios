@@ -24,6 +24,7 @@ enum SessionStatus: Equatable {
 ///   - `rs_userbook_id`   : Int
 ///   - `rs_start_page`    : Int
 ///   - `rs_book_title`    : String
+///   - `rs_total_page`    : Int (모르면 0)
 ///
 /// elapsed = baseElapsed + (now - startEpoch)  — tick 카운트가 아닌 epoch 차이.
 @MainActor
@@ -37,6 +38,8 @@ final class ReadingTimer {
     private(set) var startPage: Int = 0
     private(set) var userBookId: Int = 0
     private(set) var bookTitle: String = ""
+    /// 책의 전체 페이지. 종료 페이지 상한 검사에 쓴다. 모르면 0(검사 생략).
+    private(set) var totalPage: Int = 0
     var errorMessage: String? = nil
 
     // MARK: Private
@@ -58,6 +61,7 @@ final class ReadingTimer {
         static let userBookId  = "rs_userbook_id"
         static let startPage   = "rs_start_page"
         static let bookTitle   = "rs_book_title"
+        static let totalPage   = "rs_total_page"
     }
 
     // MARK: - 복구 가능 세션 확인
@@ -95,6 +99,7 @@ final class ReadingTimer {
         userBookId  = defaults.integer(forKey: Key.userBookId)
         startPage   = defaults.integer(forKey: Key.startPage)
         bookTitle   = defaults.string(forKey: Key.bookTitle) ?? ""
+        totalPage   = defaults.integer(forKey: Key.totalPage)
 
         if isPaused {
             elapsed = baseElapsed
@@ -119,10 +124,11 @@ final class ReadingTimer {
 
     // MARK: - 세션 시작
 
-    func start(userBookId: Int, startPage: Int, bookTitle: String) {
+    func start(userBookId: Int, startPage: Int, bookTitle: String, totalPage: Int = 0) {
         self.userBookId = userBookId
         self.startPage  = startPage
         self.bookTitle  = bookTitle
+        self.totalPage  = totalPage
         baseElapsed     = 0
         startEpoch      = Date().timeIntervalSince1970
         elapsed         = 0
@@ -260,6 +266,7 @@ final class ReadingTimer {
         defaults.set(userBookId,  forKey: Key.userBookId)
         defaults.set(startPage,   forKey: Key.startPage)
         defaults.set(bookTitle,   forKey: Key.bookTitle)
+        defaults.set(totalPage,   forKey: Key.totalPage)
     }
 
     private func clearPersistence() {
@@ -274,5 +281,6 @@ final class ReadingTimer {
         defaults.removeObject(forKey: Key.userBookId)
         defaults.removeObject(forKey: Key.startPage)
         defaults.removeObject(forKey: Key.bookTitle)
+        defaults.removeObject(forKey: Key.totalPage)
     }
 }

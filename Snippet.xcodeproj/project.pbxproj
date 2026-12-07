@@ -7,17 +7,32 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0AED1AF3BF66C92174008AB9 /* InputDismissalUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 434CD75EECEA1A2468170154 /* InputDismissalUITests.swift */; };
 		4EB868953012EFFC000CD189 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 4EB868943012EFFC000CD189 /* FirebaseCore */; };
 		4EB868973012EFFC000CD189 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 4EB868963012EFFC000CD189 /* FirebaseMessaging */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		8ADCE08DD7A1D863A66659FC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA000000000000000000000A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA0000000000000000000006;
+			remoteInfo = Snippet;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		434CD75EECEA1A2468170154 /* InputDismissalUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InputDismissalUITests.swift; sourceTree = "<group>"; };
 		AA0000000000000000000005 /* Snippet.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Snippet.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AB8C6139BD55A760DC2620DA /* SnippetUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SnippetUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		AA0000000000000000000001 /* Snippet */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
 			path = Snippet;
 			sourceTree = "<group>";
 		};
@@ -33,14 +48,31 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E2396177ADFB8201332D1B7F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		0F7610031692FD3044723DB5 /* SnippetUITests */ = {
+			isa = PBXGroup;
+			children = (
+				434CD75EECEA1A2468170154 /* InputDismissalUITests.swift */,
+			);
+			name = SnippetUITests;
+			path = SnippetUITests;
+			sourceTree = "<group>";
+		};
 		AA0000000000000000000003 = {
 			isa = PBXGroup;
 			children = (
 				AA0000000000000000000001 /* Snippet */,
 				AA0000000000000000000004 /* Products */,
+				0F7610031692FD3044723DB5 /* SnippetUITests */,
 			);
 			sourceTree = "<group>";
 		};
@@ -48,6 +80,7 @@
 			isa = PBXGroup;
 			children = (
 				AA0000000000000000000005 /* Snippet.app */,
+				AB8C6139BD55A760DC2620DA /* SnippetUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -75,6 +108,24 @@
 			productReference = AA0000000000000000000005 /* Snippet.app */;
 			productType = "com.apple.product-type.application";
 		};
+		FBC97652276BEAECC2107A85 /* SnippetUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9DF151919098ABD160A1C266 /* Build configuration list for PBXNativeTarget "SnippetUITests" */;
+			buildPhases = (
+				9D930DF6D67FE3C268099E80 /* Sources */,
+				E2396177ADFB8201332D1B7F /* Frameworks */,
+				2502496D4A64186D22BA475D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				76EE5C4D0BF354EB27604954 /* PBXTargetDependency */,
+			);
+			name = SnippetUITests;
+			productName = SnippetUITests;
+			productReference = AB8C6139BD55A760DC2620DA /* SnippetUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -87,6 +138,10 @@
 				TargetAttributes = {
 					AA0000000000000000000006 = {
 						CreatedOnToolsVersion = 16.0;
+					};
+					FBC97652276BEAECC2107A85 = {
+						CreatedOnToolsVersion = 26.0;
+						TestTargetID = AA0000000000000000000006;
 					};
 				};
 			};
@@ -109,11 +164,19 @@
 			projectRoot = "";
 			targets = (
 				AA0000000000000000000006 /* Snippet */,
+				FBC97652276BEAECC2107A85 /* SnippetUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		2502496D4A64186D22BA475D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		AA0000000000000000000009 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -124,6 +187,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		9D930DF6D67FE3C268099E80 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0AED1AF3BF66C92174008AB9 /* InputDismissalUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		AA0000000000000000000008 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -133,7 +204,55 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		76EE5C4D0BF354EB27604954 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = Snippet;
+			target = AA0000000000000000000006 /* Snippet */;
+			targetProxy = 8ADCE08DD7A1D863A66659FC /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		3EF8ED9E861D7C1E92ECF108 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 51;
+				DEVELOPMENT_TEAM = M4VAR7JKUT;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0.37;
+				PRODUCT_BUNDLE_IDENTIFIER = com.gowoobro.snippet.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Snippet;
+			};
+			name = Debug;
+		};
+		5E6EDD86F054A5BD728F7890 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 51;
+				DEVELOPMENT_TEAM = M4VAR7JKUT;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0.37;
+				PRODUCT_BUNDLE_IDENTIFIER = com.gowoobro.snippet.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Snippet;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 		AA000000000000000000000C /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -307,6 +426,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		9DF151919098ABD160A1C266 /* Build configuration list for PBXNativeTarget "SnippetUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5E6EDD86F054A5BD728F7890 /* Release */,
+				3EF8ED9E861D7C1E92ECF108 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		AA0000000000000000000007 /* Build configuration list for PBXNativeTarget "Snippet" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

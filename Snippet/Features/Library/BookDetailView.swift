@@ -19,6 +19,8 @@ struct BookDetailView: View {
     /// 저장 실패/입력 오류 알림 메시지 (nil이면 알림 없음)
     @State private var saveAlertMessage: String?
     @State private var readPageText = ""
+    /// 읽은 페이지 입력창 포커스. 숫자 키패드에는 return 키가 없어 직접 내려 줘야 한다.
+    @FocusState private var isPageFieldFocused: Bool
     @State private var showReturnDatePicker = false
     @State private var showStartDatePicker = false
     @State private var showEndDatePicker = false
@@ -76,6 +78,16 @@ struct BookDetailView: View {
             .animation(.smooth(duration: 0.35), value: localBook.type)
             .readableWidth()
         }
+        // 숫자 키패드는 화면 절반을 가린다 — 스크롤하면 바로 내린다.
+        .scrollDismissesKeyboard(.immediately)
+        .keyboardDoneButton(isActive: isPageFieldFocused) { commitReadPage() }
+        // 스크롤로 키패드를 내리면 저장하지 않은 숫자가 입력창에 남아 진행률과 어긋난다 — 저장된 값으로 되돌린다.
+        // 저장 중에는 saveUpdate가 결과에 맞춰 값을 넣으므로 건드리지 않는다.
+        .onChange(of: isPageFieldFocused) { _, focused in
+            if !focused, !isSaving {
+                readPageText = String(localBook.readPage)
+            }
+        }
         .background(alignment: .top) {
             ambientCoverBackground
                 .ignoresSafeArea(edges: .top)
@@ -90,6 +102,7 @@ struct BookDetailView: View {
                 } label: {
                     Image(systemName: "plus")
                 }
+                .accessibilityLabel("기록 추가")
             }
             // 파괴적 액션은 자주 쓰는 + 버튼 옆에 직접 노출하지 않고 더보기 메뉴 안에 둔다.
             ToolbarItem(placement: .topBarTrailing) {
@@ -103,6 +116,7 @@ struct BookDetailView: View {
                 } label: {
                     Image(systemName: "ellipsis.circle")
                 }
+                .accessibilityLabel("더보기")
             }
         }
         .sheet(isPresented: $showAddRecord, onDismiss: {
@@ -183,6 +197,7 @@ struct BookDetailView: View {
                 userBookId: localBook.id,
                 startPage: localBook.readPage,
                 bookTitle: localBook.title,
+                totalPage: localBook.totalPage,
                 onDismiss: {
                     showReadingTimer = false
                     Task {
@@ -348,9 +363,13 @@ struct BookDetailView: View {
 
             HStack(spacing: 8) {
                 TextField("페이지", text: $readPageText)
+                    .accessibilityLabel("읽은 페이지")
                     .keyboardType(.numberPad)
                     .textFieldStyle(.roundedBorder)
                     .frame(width: 90)
+                    .focused($isPageFieldFocused)
+                    .debugAutoFocus("bookPage", $isPageFieldFocused, value: true)
+                    // 숫자 키패드에서는 불리지 않는다(하드웨어 키보드 전용). 키패드는 '완료' 버튼이 맡는다.
                     .onSubmit { commitReadPage() }
 
                 if localBook.totalPage > 0 {
@@ -376,6 +395,7 @@ struct BookDetailView: View {
                     }
                 }
                 .disabled(isSaving)
+                .accessibilityLabel("읽은 페이지 저장")
             }
         }
         .padding()
@@ -384,9 +404,12 @@ struct BookDetailView: View {
         .animation(.smooth(duration: 0.5), value: localBook.progress)
     }
 
-    /// 읽은 페이지 커밋. 버튼 탭과 키보드 완료가 같은 경로를 탄다.
+    /// 읽은 페이지 커밋. 체크 버튼과 키패드 위 '완료' 버튼이 같은 경로를 탄다.
     /// 마지막 페이지 도달 시 완독 처리 + 성공 햅틱 + 별점 시트.
     private func commitReadPage() {
+        // 저장하든 취소하든 입력은 끝난 것 — 키패드를 내린다.
+        isPageFieldFocused = false
+
         // 저장 중 연타 방지 — Task가 시작되기 전에 잠가야 두 번째 탭이 막힌다.
         guard !isSaving else { return }
 
@@ -804,6 +827,7 @@ private struct BookRecordsListView: View {
                 } label: {
                     Image(systemName: "plus")
                 }
+                .accessibilityLabel("기록 추가")
             }
         }
         .sheet(isPresented: $showAddRecord, onDismiss: {

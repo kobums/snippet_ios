@@ -16,6 +16,8 @@ struct SessionCompleteView: View {
 
     @State private var endPageText: String = ""
     @State private var endPageError: String? = nil
+    /// 종료 페이지 입력창 포커스. 숫자 키패드에는 return 키가 없어 직접 내려 줘야 한다.
+    @FocusState private var isEndPageFocused: Bool
     @State private var showCancelAlert = false
 
     // 공유 관련
@@ -76,6 +78,7 @@ struct SessionCompleteView: View {
                     } label: {
                         Image(systemName: "xmark")
                     }
+                    .accessibilityLabel("닫기")
                 }
             }
             .alert("기록 취소", isPresented: $showCancelAlert) {
@@ -121,7 +124,9 @@ struct SessionCompleteView: View {
                 VStack(spacing: 4) {
                     Text("어디까지 읽으셨나요?")
                         .font(.subheadline.weight(.semibold))
-                    Text("시작 페이지: \(startPage)p")
+                    Text(timer.totalPage > 0
+                         ? "시작 페이지: \(startPage)p · 전체 \(timer.totalPage)p"
+                         : "시작 페이지: \(startPage)p")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -130,10 +135,13 @@ struct SessionCompleteView: View {
                 VStack(spacing: 6) {
                     HStack {
                         TextField("0", text: $endPageText)
+                            .accessibilityLabel("종료 페이지")
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.center)
                             .font(.system(size: 40, weight: .semibold))
                             .frame(maxWidth: 160)
+                            .focused($isEndPageFocused)
+                            .debugAutoFocus("sessionEndPage", $isEndPageFocused, value: true)
                             .onChange(of: endPageText) { _, _ in
                                 endPageError = nil
                             }
@@ -187,6 +195,9 @@ struct SessionCompleteView: View {
             }
             .padding(.vertical)
         }
+        // 키패드가 '기록 저장' 버튼을 가릴 수 있다 — 스크롤하거나 '완료'를 누르면 내린다.
+        .scrollDismissesKeyboard(.immediately)
+        .keyboardDoneButton(isActive: isEndPageFocused) { isEndPageFocused = false }
     }
 
     // MARK: - Phase 2: 저장 중
@@ -363,6 +374,7 @@ struct SessionCompleteView: View {
     // MARK: - 저장 액션
 
     private func saveSession() {
+        isEndPageFocused = false
         guard let endPage = Int(endPageText) else {
             endPageError = "숫자를 입력해주세요."
             return
@@ -373,6 +385,12 @@ struct SessionCompleteView: View {
         }
         if endPage < startPage {
             endPageError = "종료 페이지는 시작 페이지(\(startPage)p) 이상이어야 합니다."
+            return
+        }
+        // 서버는 상한을 검사하지 않으므로 여기서 막는다. 전체 페이지를 모르면(0) 검사하지 않는다.
+        // 시작 페이지가 이미 전체 페이지를 넘은 책(예전 기록, 판본과 다른 쪽수)은 통과할 값이 없어지므로 검사하지 않는다.
+        if timer.totalPage > 0, startPage <= timer.totalPage, endPage > timer.totalPage {
+            endPageError = "종료 페이지는 전체 페이지(\(timer.totalPage)p) 이하여야 합니다."
             return
         }
         endPageError = nil

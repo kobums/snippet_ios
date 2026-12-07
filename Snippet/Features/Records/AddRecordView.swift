@@ -38,6 +38,9 @@ struct AddRecordView: View {
     @State private var showCameraPicker = false
     @State private var showPhotoPicker = false
 
+    /// 폼 입력창 포커스. 숫자 키패드와 본문 입력기는 return으로 닫히지 않아 '완료' 버튼이 내린다.
+    @FocusState private var focusedField: RecordFormField?
+
     init(
         initialType: RecordType,
         initialText: String = "",
@@ -136,9 +139,10 @@ struct AddRecordView: View {
                     bodyText: $bodyText,
                     placeholder: selectedType.editorPlaceholder,
                     showCameraPicker: $showCameraPicker,
-                    showPhotoPicker: $showPhotoPicker
+                    showPhotoPicker: $showPhotoPicker,
+                    focusedField: $focusedField
                 )
-                RecordDetailFieldsSection(tagText: $tagText, pageText: $pageText)
+                RecordDetailFieldsSection(tagText: $tagText, pageText: $pageText, focusedField: $focusedField)
                 if selectedType == .snippet {
                     RecordVisibilitySection(isPublic: $isPublic)
                 }
@@ -147,6 +151,7 @@ struct AddRecordView: View {
         }
         // 키보드는 스크롤 제스처를 따라 인터랙티브하게 내려간다 (1:1 추적).
         .scrollDismissesKeyboard(.interactively)
+        .keyboardDoneButton(isActive: focusedField != nil) { focusedField = nil }
         .background(Color(.systemBackground))
     }
 
