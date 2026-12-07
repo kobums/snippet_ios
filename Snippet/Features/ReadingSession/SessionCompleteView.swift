@@ -388,7 +388,8 @@ struct SessionCompleteView: View {
             return
         }
         // 서버는 상한을 검사하지 않으므로 여기서 막는다. 전체 페이지를 모르면(0) 검사하지 않는다.
-        if timer.totalPage > 0, endPage > timer.totalPage {
+        // 시작 페이지가 이미 전체 페이지를 넘은 책(예전 기록, 판본과 다른 쪽수)은 통과할 값이 없어지므로 검사하지 않는다.
+        if timer.totalPage > 0, startPage <= timer.totalPage, endPage > timer.totalPage {
             endPageError = "종료 페이지는 전체 페이지(\(timer.totalPage)p) 이하여야 합니다."
             return
         }

@@ -47,6 +47,19 @@ final class InputDismissalUITests: XCTestCase {
         XCTAssertFalse(app.keyboards.firstMatch.exists)
     }
 
+    func testBookDetail_scrollDiscardsUnsavedPage() {
+        launch(screen: "bookDetail", focus: "bookPage")
+        let field = app.textFields["읽은 페이지"]
+        assertFocused(field)
+
+        // 샘플 책은 120페이지까지 읽은 상태 — 9를 붙여 1209로 만든 뒤 저장하지 않고 스크롤한다.
+        field.typeText("9")
+        app.scrollViews.firstMatch.swipeUp()
+
+        XCTAssertTrue(app.buttons["완료"].waitForNonExistence(timeout: 3))
+        XCTAssertEqual(field.value as? String, "120", "저장하지 않은 입력은 저장된 값으로 돌아가야 한다")
+    }
+
     func testBookDetail_outOfRangePageIsRejected() {
         launch(screen: "bookDetail", focus: "bookPage")
         let field = app.textFields["읽은 페이지"]

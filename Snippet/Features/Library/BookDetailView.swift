@@ -81,6 +81,13 @@ struct BookDetailView: View {
         // 숫자 키패드는 화면 절반을 가린다 — 스크롤하면 바로 내린다.
         .scrollDismissesKeyboard(.immediately)
         .keyboardDoneButton(isActive: isPageFieldFocused) { commitReadPage() }
+        // 스크롤로 키패드를 내리면 저장하지 않은 숫자가 입력창에 남아 진행률과 어긋난다 — 저장된 값으로 되돌린다.
+        // 저장 중에는 saveUpdate가 결과에 맞춰 값을 넣으므로 건드리지 않는다.
+        .onChange(of: isPageFieldFocused) { _, focused in
+            if !focused, !isSaving {
+                readPageText = String(localBook.readPage)
+            }
+        }
         .background(alignment: .top) {
             ambientCoverBackground
                 .ignoresSafeArea(edges: .top)
