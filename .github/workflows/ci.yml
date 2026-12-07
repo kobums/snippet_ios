@@ -5,9 +5,14 @@ on:
     branches: [main]
   pull_request:
 
+# 저장소 설정이 바뀌어도 이 워크플로는 읽기 권한만 갖는다.
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # PR에서는 새 커밋이 오면 이전 실행을 취소한다. main은 커밋마다 결과를 남긴다.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
@@ -15,7 +20,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # GoogleService-Info.plist는 저장소에 없다(.gitignore). 없으면 FirebaseApp.configure()가 실행 직후
       # 죽으므로, 형식만 맞춘 가짜 설정을 넣는다. 실제 Firebase 프로젝트와는 무관하다.
@@ -36,7 +41,7 @@ jobs:
 
       - name: Upload test results
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: TestResults
           path: TestResults.xcresult
