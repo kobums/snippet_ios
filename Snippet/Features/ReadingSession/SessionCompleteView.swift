@@ -16,6 +16,8 @@ struct SessionCompleteView: View {
 
     @State private var endPageText: String = ""
     @State private var endPageError: String? = nil
+    /// 종료 페이지 입력창 포커스. 숫자 키패드에는 return 키가 없어 직접 내려 줘야 한다.
+    @FocusState private var isEndPageFocused: Bool
     @State private var showCancelAlert = false
 
     // 공유 관련
@@ -134,6 +136,8 @@ struct SessionCompleteView: View {
                             .multilineTextAlignment(.center)
                             .font(.system(size: 40, weight: .semibold))
                             .frame(maxWidth: 160)
+                            .focused($isEndPageFocused)
+                            .debugAutoFocus("sessionEndPage", $isEndPageFocused, value: true)
                             .onChange(of: endPageText) { _, _ in
                                 endPageError = nil
                             }
@@ -187,6 +191,9 @@ struct SessionCompleteView: View {
             }
             .padding(.vertical)
         }
+        // 키패드가 '기록 저장' 버튼을 가릴 수 있다 — 스크롤하거나 '완료'를 누르면 내린다.
+        .scrollDismissesKeyboard(.immediately)
+        .keyboardDoneButton(isActive: isEndPageFocused) { isEndPageFocused = false }
     }
 
     // MARK: - Phase 2: 저장 중
@@ -363,6 +370,7 @@ struct SessionCompleteView: View {
     // MARK: - 저장 액션
 
     private func saveSession() {
+        isEndPageFocused = false
         guard let endPage = Int(endPageText) else {
             endPageError = "숫자를 입력해주세요."
             return

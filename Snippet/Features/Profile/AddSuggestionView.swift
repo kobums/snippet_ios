@@ -18,6 +18,8 @@ struct AddSuggestionView: View {
     @State private var serverError: String? = nil
     @State private var showSuccess = false
     @State private var contentError: String? = nil
+    /// 내용 입력기 포커스. 여러 줄 입력기는 return이 줄바꿈이라 키보드를 닫는 버튼이 따로 필요하다.
+    @FocusState private var isContentFocused: Bool
 
     var body: some View {
         ScrollView {
@@ -101,6 +103,8 @@ struct AddSuggestionView: View {
                             .foregroundStyle(Color(.tertiaryLabel))
                     }
                     TextEditor(text: $content)
+                        .focused($isContentFocused)
+                        .debugAutoFocus("suggestionContent", $isContentFocused, value: true)
                         .frame(minHeight: 180)
                         .padding(10)
                         .scrollContentBackground(.hidden)
@@ -148,6 +152,9 @@ struct AddSuggestionView: View {
             }
             .padding(20)
         }
+        // 키보드가 '제안 보내기' 버튼을 가린다 — 스크롤을 따라 내리거나 '완료'로 닫는다.
+        .scrollDismissesKeyboard(.interactively)
+        .keyboardDoneButton(isActive: isContentFocused) { isContentFocused = false }
         .navigationTitle("제안 작성")
         .navigationBarTitleDisplayMode(.inline)
         // 제출 성공 알럿 — 확인 시 리스트로 복귀
@@ -161,6 +168,7 @@ struct AddSuggestionView: View {
     // MARK: - 제출
 
     private func submit() async {
+        isContentFocused = false
         contentError = nil
         serverError  = nil
 

@@ -20,21 +20,15 @@ struct SnippetApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
-                // 강제 업데이트는 로그인 여부와 무관하게 앱 전체를 대체한다.
-                if versionGate.isBlocked {
-                    ForceUpdateView(policy: versionGate.policy)
-                } else if !didFinishSplash {
-                    SplashView(onFinished: { didFinishSplash = true })
-                } else if session.isAuthenticated {
-                    RootView()
-                        .onAppear {
-                            // 로그인 완료 직후 푸시 알림 권한 요청 + APNs 등록.
-                            // Flutter 원본: auth_provider.dart:84 로그인 성공 시 fcmService.initialize().
-                            PushNotificationManager.shared.requestPermissionAndRegister()
-                        }
+                #if DEBUG
+                if let debugScreen = DebugLaunch.screen {
+                    DebugScreenHost(screen: debugScreen)
                 } else {
-                    LoginView()
+                    mainContent
                 }
+                #else
+                mainContent
+                #endif
             }
             .environment(session)
             .environment(versionGate)
@@ -53,6 +47,25 @@ struct SnippetApp: App {
                 guard newPhase == .active else { return }
                 Task { await versionGate.check() }
             }
+        }
+    }
+
+    @ViewBuilder
+    private var mainContent: some View {
+        // 강제 업데이트는 로그인 여부와 무관하게 앱 전체를 대체한다.
+        if versionGate.isBlocked {
+            ForceUpdateView(policy: versionGate.policy)
+        } else if !didFinishSplash {
+            SplashView(onFinished: { didFinishSplash = true })
+        } else if session.isAuthenticated {
+            RootView()
+                .onAppear {
+                    // 로그인 완료 직후 푸시 알림 권한 요청 + APNs 등록.
+                    // Flutter 원본: auth_provider.dart:84 로그인 성공 시 fcmService.initialize().
+                    PushNotificationManager.shared.requestPermissionAndRegister()
+                }
+        } else {
+            LoginView()
         }
     }
 }
