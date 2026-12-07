@@ -78,6 +78,7 @@ struct SessionCompleteView: View {
                     } label: {
                         Image(systemName: "xmark")
                     }
+                    .accessibilityLabel("닫기")
                 }
             }
             .alert("기록 취소", isPresented: $showCancelAlert) {
@@ -123,7 +124,9 @@ struct SessionCompleteView: View {
                 VStack(spacing: 4) {
                     Text("어디까지 읽으셨나요?")
                         .font(.subheadline.weight(.semibold))
-                    Text("시작 페이지: \(startPage)p")
+                    Text(timer.totalPage > 0
+                         ? "시작 페이지: \(startPage)p · 전체 \(timer.totalPage)p"
+                         : "시작 페이지: \(startPage)p")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -132,6 +135,7 @@ struct SessionCompleteView: View {
                 VStack(spacing: 6) {
                     HStack {
                         TextField("0", text: $endPageText)
+                            .accessibilityLabel("종료 페이지")
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.center)
                             .font(.system(size: 40, weight: .semibold))
@@ -381,6 +385,11 @@ struct SessionCompleteView: View {
         }
         if endPage < startPage {
             endPageError = "종료 페이지는 시작 페이지(\(startPage)p) 이상이어야 합니다."
+            return
+        }
+        // 서버는 상한을 검사하지 않으므로 여기서 막는다. 전체 페이지를 모르면(0) 검사하지 않는다.
+        if timer.totalPage > 0, endPage > timer.totalPage {
+            endPageError = "종료 페이지는 전체 페이지(\(timer.totalPage)p) 이하여야 합니다."
             return
         }
         endPageError = nil

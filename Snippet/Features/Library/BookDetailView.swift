@@ -95,6 +95,7 @@ struct BookDetailView: View {
                 } label: {
                     Image(systemName: "plus")
                 }
+                .accessibilityLabel("기록 추가")
             }
             // 파괴적 액션은 자주 쓰는 + 버튼 옆에 직접 노출하지 않고 더보기 메뉴 안에 둔다.
             ToolbarItem(placement: .topBarTrailing) {
@@ -108,6 +109,7 @@ struct BookDetailView: View {
                 } label: {
                     Image(systemName: "ellipsis.circle")
                 }
+                .accessibilityLabel("더보기")
             }
         }
         .sheet(isPresented: $showAddRecord, onDismiss: {
@@ -188,6 +190,7 @@ struct BookDetailView: View {
                 userBookId: localBook.id,
                 startPage: localBook.readPage,
                 bookTitle: localBook.title,
+                totalPage: localBook.totalPage,
                 onDismiss: {
                     showReadingTimer = false
                     Task {
@@ -353,6 +356,7 @@ struct BookDetailView: View {
 
             HStack(spacing: 8) {
                 TextField("페이지", text: $readPageText)
+                    .accessibilityLabel("읽은 페이지")
                     .keyboardType(.numberPad)
                     .textFieldStyle(.roundedBorder)
                     .frame(width: 90)
@@ -384,6 +388,7 @@ struct BookDetailView: View {
                     }
                 }
                 .disabled(isSaving)
+                .accessibilityLabel("읽은 페이지 저장")
             }
         }
         .padding()
@@ -815,6 +820,7 @@ private struct BookRecordsListView: View {
                 } label: {
                     Image(systemName: "plus")
                 }
+                .accessibilityLabel("기록 추가")
             }
         }
         .sheet(isPresented: $showAddRecord, onDismiss: {

@@ -188,7 +188,7 @@ struct AddSuggestionView: View {
             await onSubmitted()
             showSuccess = true
         } catch {
-            serverError = error.localizedDescription
+            serverError = APIError.wrap(error).userMessage
             isLoading   = false
         }
     }

@@ -87,7 +87,7 @@ struct RegisterView: View {
                     .padding(.bottom, 32)
 
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("Create Account")
+                    Text("회원가입")
                         .font(.title3)
                         .fontWeight(.semibold)
 
@@ -99,14 +99,14 @@ struct RegisterView: View {
                     }
 
                     passwordField(
-                        title: "Password",
+                        title: "비밀번호",
                         text: $password,
                         isVisible: $isPasswordVisible,
                         field: .password,
                         error: passwordError
                     )
                     passwordField(
-                        title: "Confirm Password",
+                        title: "비밀번호 확인",
                         text: $confirmPassword,
                         isVisible: $isConfirmPasswordVisible,
                         field: .confirmPassword,
@@ -159,7 +159,7 @@ struct RegisterView: View {
             HStack(spacing: 10) {
                 Image(systemName: "person")
                     .foregroundStyle(.secondary)
-                TextField("Name", text: $name)
+                TextField("이름", text: $name)
                     .textContentType(.name)
                     .submitLabel(.next)
                     .focused($focusedField, equals: .name)
@@ -181,7 +181,7 @@ struct RegisterView: View {
                 HStack(spacing: 10) {
                     Image(systemName: "envelope")
                         .foregroundStyle(.secondary)
-                    TextField("Email", text: $email)
+                    TextField("이메일", text: $email)
                         .keyboardType(.emailAddress)
                         .textContentType(.username)
                         .textInputAutocapitalization(.never)
@@ -241,7 +241,14 @@ struct RegisterView: View {
                     .opacity(0.011)
                     .onChange(of: code) { _, newValue in
                         let filtered = String(newValue.filter(\.isNumber).prefix(codeLength))
-                        if filtered != newValue { code = filtered }
+                        if filtered != newValue {
+                            code = filtered
+                            return
+                        }
+                        // 6자리를 다 넣으면 숫자 키패드를 붙잡아 두지 않고 다음 칸으로 넘긴다.
+                        if filtered.count == codeLength {
+                            focusedField = password.isEmpty ? .password : nil
+                        }
                     }
 
                 HStack(spacing: 8) {
@@ -311,6 +318,7 @@ struct RegisterView: View {
                         .foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(isVisible.wrappedValue ? "\(title) 숨기기" : "\(title) 표시")
             }
             .padding(14)
             .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
@@ -330,7 +338,7 @@ struct RegisterView: View {
                     ProgressView()
                         .tint(Color.onAccent)
                 } else {
-                    Text("Register")
+                    Text("가입하기")
                         .fontWeight(.semibold)
                 }
             }
@@ -353,10 +361,10 @@ struct RegisterView: View {
 
     private var loginLink: some View {
         HStack(spacing: 4) {
-            Text("Already have an account?")
+            Text("이미 계정이 있으신가요?")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
-            Button("Login") {
+            Button("로그인") {
                 dismiss()
             }
             .font(.subheadline)

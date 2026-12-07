@@ -28,14 +28,14 @@ struct LoginView: View {
 
     private var emailError: String? {
         guard didAttemptSubmit else { return nil }
-        if email.trimmingCharacters(in: .whitespaces).isEmpty { return "Please enter your email" }
-        if !email.contains("@") { return "Please enter a valid email" }
+        if email.trimmingCharacters(in: .whitespaces).isEmpty { return "이메일을 입력해 주세요" }
+        if !email.contains("@") { return "올바른 이메일을 입력해 주세요" }
         return nil
     }
 
     private var passwordError: String? {
         guard didAttemptSubmit else { return nil }
-        if password.isEmpty { return "Please enter your password" }
+        if password.isEmpty { return "비밀번호를 입력해 주세요" }
         return nil
     }
 
@@ -121,7 +121,7 @@ struct LoginView: View {
             HStack(spacing: 10) {
                 Image(systemName: "envelope")
                     .foregroundStyle(.secondary)
-                TextField("Email", text: $email)
+                TextField("이메일", text: $email)
                     .keyboardType(.emailAddress)
                     .textContentType(.username)
                     .textInputAutocapitalization(.never)
@@ -150,9 +150,9 @@ struct LoginView: View {
 
                 Group {
                     if isPasswordVisible {
-                        TextField("Password", text: $password)
+                        TextField("비밀번호", text: $password)
                     } else {
-                        SecureField("Password", text: $password)
+                        SecureField("비밀번호", text: $password)
                     }
                 }
                 .textContentType(.password)
@@ -168,6 +168,7 @@ struct LoginView: View {
                     Image(systemName: isPasswordVisible ? "eye.slash" : "eye")
                         .foregroundStyle(.secondary)
                 }
+                .accessibilityLabel(isPasswordVisible ? "비밀번호 숨기기" : "비밀번호 표시")
                 .buttonStyle(.plain)
             }
             .padding(14)
@@ -191,7 +192,7 @@ struct LoginView: View {
                     ProgressView()
                         .tint(Color.onAccent)
                 } else {
-                    Text("Login")
+                    Text("로그인")
                         .fontWeight(.semibold)
                 }
             }
@@ -206,11 +207,11 @@ struct LoginView: View {
 
     private var registerLink: some View {
         HStack(spacing: 4) {
-            Text("Don't have an account?")
+            Text("계정이 없으신가요?")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             NavigationLink(value: AuthRoute.register) {
-                Text("Register")
+                Text("회원가입")
                     .font(.subheadline)
                     .fontWeight(.semibold)
             }
