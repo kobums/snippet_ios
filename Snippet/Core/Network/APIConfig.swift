@@ -26,6 +26,6 @@ enum APIConfig {
     /// 스와이프 카드 1회 fetch 개수.
     static let snippetFetchCount = 10
 
-    /// 카드가 이 개수 이하로 남으면 추가 fetch.
+    /// 남은 카드가 이 개수보다 적어지면 추가 fetch.
     static let snippetLowThreshold = 3
 }
