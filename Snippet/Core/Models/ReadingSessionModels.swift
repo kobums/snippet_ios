@@ -34,6 +34,21 @@ struct ReadingSessionDto: Codable, Identifiable, Equatable, Sendable {
     }
 }
 
+extension ReadingSessionDto {
+    /// 소요 시간 표시 — "N시간 M분" 또는 "M분" (초는 버린다).
+    var durationText: String {
+        let hours = durationSeconds / 3600
+        let minutes = (durationSeconds % 3600) / 60
+        return hours > 0 ? "\(hours)시간 \(minutes)분" : "\(minutes)분"
+    }
+
+    /// 쪽당 걸린 분 — 읽은 쪽이 없으면 nil.
+    var minutesPerPage: Double? {
+        guard pagesRead > 0 else { return nil }
+        return Double(durationSeconds) / 60.0 / Double(pagesRead)
+    }
+}
+
 /// POST /readingsessions 요청 바디. 응답은 bare Long(id).
 struct ReadingSessionAddRequest: Encodable, Sendable {
     let userBookId: Int

@@ -41,31 +41,16 @@ final class RecordsViewModel {
     /// 책별 그룹핑된 기록. 제목이 같은 다른 책이 합쳐지지 않도록 bookId를 키로 사용한다.
     /// (키 순서는 첫 등장 순서 유지)
     func groupedRecords(for type: RecordType?) -> [(groupId: Int, bookTitle: String, records: [RecordDto])] {
-        let filtered = records(for: type)
-        var seen = Set<Int>()
-        var keys: [Int] = []
-        for r in filtered where !seen.contains(r.bookId) {
-            seen.insert(r.bookId)
-            keys.append(r.bookId)
-        }
-        return keys.map { id in
-            let items = filtered.filter { $0.bookId == id }
-            return (groupId: id, bookTitle: items.first?.bookTitle ?? "", records: items)
+        records(for: type).groupedInOrder(by: \.bookId).map { group in
+            (groupId: group.key, bookTitle: group.items.first?.bookTitle ?? "", records: group.items)
         }
     }
 
     /// 책별 그룹핑된 세션. 항상 존재하는 userBookId를 키로 사용한다
     /// (세션 DTO의 bookId는 누락 시 0이라 그룹이 뭉칠 수 있음).
     var groupedSessions: [(groupId: Int, bookTitle: String, sessions: [ReadingSessionDto])] {
-        var seen = Set<Int>()
-        var keys: [Int] = []
-        for s in allSessions where !seen.contains(s.userBookId) {
-            seen.insert(s.userBookId)
-            keys.append(s.userBookId)
-        }
-        return keys.map { ubId in
-            let items = allSessions.filter { $0.userBookId == ubId }
-            return (groupId: ubId, bookTitle: items.first?.bookTitle ?? "", sessions: items)
+        allSessions.groupedInOrder(by: \.userBookId).map { group in
+            (groupId: group.key, bookTitle: group.items.first?.bookTitle ?? "", sessions: group.items)
         }
     }
 
@@ -147,5 +132,19 @@ final class RecordsViewModel {
         }
         await loadRecords()
         return true
+    }
+}
+
+private extension Array {
+    /// 키별로 묶되, 그룹 순서는 키가 처음 나온 순서를, 그룹 안 순서는 원래 순서를 지킨다.
+    func groupedInOrder<Key: Hashable>(by key: (Element) -> Key) -> [(key: Key, items: [Element])] {
+        var order: [Key] = []
+        var groups: [Key: [Element]] = [:]
+        for element in self {
+            let groupKey = key(element)
+            if groups[groupKey] == nil { order.append(groupKey) }
+            groups[groupKey, default: []].append(element)
+        }
+        return order.map { (key: $0, items: groups[$0] ?? []) }
     }
 }

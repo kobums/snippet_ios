@@ -120,27 +120,11 @@ struct ReadingSessionCardView: View {
         APIDate.dotDayString(from: session.sessionDate)
     }
 
-    private var formattedDuration: String {
-        let total = session.durationSeconds
-        let hours = total / 3600
-        let minutes = (total % 3600) / 60
-        if hours > 0 {
-            return "\(hours)시간 \(minutes)분"
-        } else {
-            return "\(minutes)분"
-        }
-    }
-
-    private var minutesPerPage: Double {
-        guard session.pagesRead > 0 else { return 0 }
-        return Double(session.durationSeconds) / 60.0 / Double(session.pagesRead)
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             // 핵심 값(소요 시간)을 가장 크게 — 페이지 이동은 보조 정보
             HStack(alignment: .firstTextBaseline) {
-                Text(formattedDuration)
+                Text(session.durationText)
                     .font(.headline)
                     .monospacedDigit()
 
@@ -159,7 +143,7 @@ struct ReadingSessionCardView: View {
             // 날짜 · 페이스
             HStack(spacing: 4) {
                 Text(formattedDate)
-                if minutesPerPage > 0 {
+                if let minutesPerPage = session.minutesPerPage, minutesPerPage > 0 {
                     Text("·")
                     Text(String(format: "%.1f분/쪽", minutesPerPage))
                 }
@@ -194,17 +178,9 @@ struct SessionDetailSheet: View {
         APIDate.dotDayString(from: session.sessionDate)
     }
 
-    private var formattedDuration: String {
-        let total = session.durationSeconds
-        let hours = total / 3600
-        let minutes = (total % 3600) / 60
-        return hours > 0 ? "\(hours)시간 \(minutes)분" : "\(minutes)분"
-    }
-
     private var paceText: String {
-        guard session.pagesRead > 0 else { return "-" }
-        let mpp = Double(session.durationSeconds) / 60.0 / Double(session.pagesRead)
-        return String(format: "%.1f분/쪽", mpp)
+        guard let minutesPerPage = session.minutesPerPage else { return "-" }
+        return String(format: "%.1f분/쪽", minutesPerPage)
     }
 
     var body: some View {
@@ -212,7 +188,7 @@ struct SessionDetailSheet: View {
             VStack(spacing: 24) {
                 // 소요 시간 강조
                 VStack(spacing: 4) {
-                    Text(formattedDuration)
+                    Text(session.durationText)
                         .font(.system(size: 40, weight: .light))
                         .monospacedDigit()
                     Text(formattedDate)

@@ -892,20 +892,13 @@ private struct BookDetailRecordCard: View {
 private struct BookDetailSessionCard: View {
     let session: ReadingSessionDto
 
-    var durationText: String {
-        let h = session.durationSeconds / 3600
-        let m = (session.durationSeconds % 3600) / 60
-        if h > 0 { return "\(h)시간 \(m)분" }
-        return "\(m)분"
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text(session.sessionDate)
                     .font(.subheadline.weight(.medium))
                 Spacer()
-                Text(durationText)
+                Text(session.durationText)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
