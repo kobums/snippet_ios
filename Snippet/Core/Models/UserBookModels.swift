@@ -61,6 +61,39 @@ struct LibraryAddRequest: Encodable, Sendable {
     let createDate: String
 }
 
+extension LibraryAddRequest {
+    /// 추가 시트에서 고른 분류·상태로 요청을 만든다 (도서 검색·인기 도서 공통 규칙).
+    /// 위시는 상태 없이(.none) 보내고, 시작일은 읽는 중·완독일 때, 종료일은 완독일 때만 오늘 날짜로 채운다.
+    init(
+        title: String,
+        author: String,
+        publisher: String,
+        pubDate: String,
+        isbn: String,
+        coverUrl: String,
+        totalPage: Int,
+        type: BookType,
+        selectedStatus: BookStatus,
+        today: String = APIDate.dayString()
+    ) {
+        self.init(
+            title: title,
+            author: author,
+            publisher: publisher,
+            pubDate: pubDate,
+            isbn: isbn,
+            coverUrl: coverUrl,
+            totalPage: totalPage,
+            type: type,
+            status: type == .wish ? .none : selectedStatus,
+            readPage: 0,
+            startDate: selectedStatus == .reading || selectedStatus == .completed ? today : "",
+            endDate: selectedStatus == .completed ? today : "",
+            createDate: today
+        )
+    }
+}
+
 /// PATCH /userbooks/{id} 요청 바디 — 전부 optional, nil 키는 인코딩에서 생략된다.
 struct UserBookUpdateRequest: Encodable, Sendable {
     var type: BookType?

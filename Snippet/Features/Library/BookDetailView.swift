@@ -292,15 +292,15 @@ struct BookDetailView: View {
                         Task { await saveUpdate(.init(type: newType)) }
                     }
                 )) {
-                    Text("위시리스트").tag(BookType.wish)
-                    Text("소장").tag(BookType.have)
-                    Text("대출").tag(BookType.borrow)
+                    ForEach(BookType.addable, id: \.self) { type in
+                        Text(type.label).tag(type)
+                    }
                     if localBook.type == .returned {
-                        Text("반납").tag(BookType.returned)
+                        Text(BookType.returned.label).tag(BookType.returned)
                     }
                 }
             } label: {
-                chipLabel(typeLabel(localBook.type))
+                chipLabel(localBook.type.label)
             }
             .buttonStyle(.glass)
             .buttonBorderShape(.capsule)
@@ -314,13 +314,12 @@ struct BookDetailView: View {
                             Task { await saveUpdate(.init(status: newStatus)) }
                         }
                     )) {
-                        Text("읽을 예정").tag(BookStatus.waiting)
-                        Text("읽는 중").tag(BookStatus.reading)
-                        Text("완독").tag(BookStatus.completed)
-                        Text("중단").tag(BookStatus.dropped)
+                        ForEach([BookStatus.waiting, .reading, .completed, .dropped], id: \.self) { status in
+                            Text(status.label).tag(status)
+                        }
                     }
                 } label: {
-                    chipLabel(statusLabel(localBook.status))
+                    chipLabel(localBook.status.label)
                 }
                 .buttonStyle(.glass)
                 .buttonBorderShape(.capsule)
@@ -714,25 +713,6 @@ struct BookDetailView: View {
     }
 
     // MARK: - 헬퍼
-
-    private func typeLabel(_ type: BookType) -> String {
-        switch type {
-        case .wish: return "위시리스트"
-        case .have: return "소장"
-        case .borrow: return "대출"
-        case .returned: return "반납"
-        }
-    }
-
-    private func statusLabel(_ status: BookStatus) -> String {
-        switch status {
-        case .waiting: return "읽을 예정"
-        case .reading: return "읽는 중"
-        case .completed: return "완독"
-        case .dropped: return "중단"
-        case .none: return ""
-        }
-    }
 
     /// 서버 저장 후 응답으로 화면 갱신. 실패 시 알림을 띄우고 입력값을 원래대로 되돌린다.
     /// - Returns: 저장 성공 여부
