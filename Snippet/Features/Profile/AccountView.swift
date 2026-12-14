@@ -121,7 +121,7 @@ struct AccountView: View {
         do {
             try await session.deleteAccount()
         } catch {
-            deleteError = error.localizedDescription
+            deleteError = APIError.wrap(error).userMessage
         }
         isDeleting = false
     }
