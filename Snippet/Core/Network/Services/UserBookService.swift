@@ -18,12 +18,7 @@ struct UserBookService: Sendable {
         self.client = client
     }
 
-    /// GET /userbooks — 전체 목록 (앱 미사용, 백엔드 존재).
-    func fetchAll() async throws -> [UserBookDto] {
-        try await client.request(Endpoint(.get, "/userbooks"))
-    }
-
-    /// GET /userbooks/{id} — 단건 (앱 미사용).
+    /// GET /userbooks/{id} — 단건 (세션 목록의 책 그룹 → 책 상세 이동).
     func fetch(id: Int) async throws -> UserBookDto {
         try await client.request(Endpoint(.get, "/userbooks/\(id)"))
     }
@@ -67,12 +62,6 @@ struct UserBookService: Sendable {
             try Endpoint(.patch, "/userbooks/\(id)", json: request))
         Self.broadcastChange(updated)
         return updated
-    }
-
-    /// PUT /userbooks/{id} — PATCH와 동일 동작 (앱 미사용).
-    @discardableResult
-    func replace(id: Int, _ request: UserBookUpdateRequest) async throws -> UserBookDto {
-        try await client.request(try Endpoint(.put, "/userbooks/\(id)", json: request))
     }
 
     /// DELETE /userbooks/{id}

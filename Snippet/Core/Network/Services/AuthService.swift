@@ -41,9 +41,4 @@ struct AuthService: Sendable {
     func deleteAccount() async throws {
         try await client.requestVoid(Endpoint(.delete, "/auth/account"))
     }
-
-    /// GET /auth/me — 토큰 유효성 검증용 (앱 미사용, 백엔드 존재).
-    func me() async throws -> User {
-        try await client.request(Endpoint(.get, "/auth/me"))
-    }
 }

@@ -8,11 +8,6 @@ struct RecordService: Sendable {
         self.client = client
     }
 
-    /// GET /records — 내 기록 전체 (앱 미사용, 백엔드 존재).
-    func fetchAll() async throws -> [RecordDto] {
-        try await client.request(Endpoint(.get, "/records"))
-    }
-
     /// GET /records/bybook — 책별 기록.
     func fetchByBook(bookId: Int, type: RecordType? = nil) async throws -> [RecordDto] {
         var queryItems = [URLQueryItem(name: "bookId", value: bookId)]

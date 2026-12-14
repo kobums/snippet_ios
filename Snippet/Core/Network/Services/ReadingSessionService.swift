@@ -28,15 +28,6 @@ struct ReadingSessionService: Sendable {
         )
     }
 
-    /// GET /readingsessions/stats — 책별 세션 통계. 호출부는 실패 시 `.empty` 폴백 권장.
-    func stats(userBookId: Int) async throws -> ReadingSessionStatsDto {
-        try await client.request(
-            Endpoint(.get, "/readingsessions/stats", queryItems: [
-                URLQueryItem(name: "userBookId", value: String(userBookId)),
-            ])
-        )
-    }
-
     /// GET /readingsessions/streak — 연속 독서. 호출부는 실패 시 `.empty` 폴백 권장.
     func streak() async throws -> StreakDto {
         try await client.request(Endpoint(.get, "/readingsessions/streak"))

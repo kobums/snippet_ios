@@ -43,18 +43,6 @@ struct ReadingSessionAddRequest: Encodable, Sendable {
     let sessionDate: String   // "yyyy-MM-dd"
 }
 
-/// GET /readingsessions/stats 응답.
-struct ReadingSessionStatsDto: Codable, Equatable, Sendable {
-    let totalSessions: Int
-    let totalSeconds: Int
-    let totalPagesRead: Int
-    let avgSecondsPerPage: Double
-
-    static let empty = ReadingSessionStatsDto(
-        totalSessions: 0, totalSeconds: 0, totalPagesRead: 0, avgSecondsPerPage: 0
-    )
-}
-
 /// GET /readingsessions/streak 응답.
 struct StreakDto: Codable, Equatable, Sendable {
     let currentStreak: Int
