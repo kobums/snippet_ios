@@ -176,9 +176,7 @@ enum NotesExportRenderer {
                 totalPages: pages.count,
                 isDark: isDark
             )
-            let renderer = ImageRenderer(content: card)
-            renderer.scale = 3.0
-            if let image = renderer.uiImage,
+            if let image = ShareCardRenderer.renderImage(card),
                let url = ShareCardRenderer.saveTempPNG(image) {
                 urls.append(url)
             }

@@ -350,7 +350,7 @@ struct SessionCompleteView: View {
 
         isRenderingShare = true
         Task { @MainActor in
-            let image = ShareCardRenderer.render(
+            let url = ShareCardRenderer.renderPNG(
                 mode: .session(
                     elapsedText: elapsedFormatted,
                     pagesRead: pages,
@@ -361,7 +361,7 @@ struct SessionCompleteView: View {
                 ),
                 background: .gradient
             )
-            if let image, let url = ShareCardRenderer.saveTempPNG(image) {
+            if let url {
                 shareRenderedURL = url
                 isRenderingShare = false
                 showShareSheet = true

@@ -134,9 +134,7 @@ struct ReadingCalendarView: View {
                 completedCount: completedCount,
                 totalPages: totalPages
             )
-            let renderer = ImageRenderer(content: view)
-            renderer.scale = 3.0
-            guard let image = renderer.uiImage else { return nil }
+            guard let image = ShareCardRenderer.renderImage(view) else { return nil }
             return ShareCardRenderer.saveTempPNG(image)
         }
 
@@ -156,11 +154,11 @@ struct FullCalendarView: View {
     let books: [UserBookDto]
 
     private var cellBackground: Color { Color(.secondarySystemGroupedBackground) }
+
+    var body: some View {
         let grid = CalendarMonth(year: year, month: month)
         let completedByDay = books.completedByDay(year: year, month: month)
         let today = grid.today
-
-    var body: some View {
         VStack(spacing: 0) {
             // 요일 헤더
             HStack(spacing: 0) {
