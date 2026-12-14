@@ -17,6 +17,9 @@ enum APIConfig {
     /// 요청 타임아웃 (Flutter connectTimeout 5초에 대응).
     static let requestTimeout: TimeInterval = 15
 
+    /// 서버에 알리는 플랫폼 식별값 (`X-App-Platform` 헤더, `/appversion?platform=`).
+    static let platform = "ios"
+
     /// iOS App Group (홈 위젯 공유).
     static let appGroupId = "group.com.gowoobro.snippet"
 

@@ -31,14 +31,14 @@ struct UserBookService: Sendable {
     /// GET /userbooks/monthly — 해당 월 활동 도서. year/month는 둘 다 줘야 적용 (생략 시 현재 월).
     func fetchMonthly(year: Int? = nil, month: Int? = nil) async throws -> [UserBookDto] {
         try await client.request(
-            Endpoint(.get, "/userbooks/monthly", queryItems: Self.yearMonthQuery(year, month))
+            Endpoint(.get, "/userbooks/monthly", queryItems: .period(year: year, month: month))
         )
     }
 
     /// GET /userbooks/progress — 대시보드 진행 탭 (waiting/reading 전체 + 해당 월 completed).
     func fetchProgress(year: Int? = nil, month: Int? = nil) async throws -> [UserBookDto] {
         try await client.request(
-            Endpoint(.get, "/userbooks/progress", queryItems: Self.yearMonthQuery(year, month))
+            Endpoint(.get, "/userbooks/progress", queryItems: .period(year: year, month: month))
         )
     }
 
@@ -46,8 +46,8 @@ struct UserBookService: Sendable {
     func fetchPaged(page: Int = 0, size: Int = 20) async throws -> [UserBookDto] {
         try await client.request(
             Endpoint(.get, "/userbooks/all", queryItems: [
-                URLQueryItem(name: "page", value: String(page)),
-                URLQueryItem(name: "size", value: String(size)),
+                URLQueryItem(name: "page", value: page),
+                URLQueryItem(name: "size", value: size),
             ])
         )
     }
@@ -84,12 +84,5 @@ struct UserBookService: Sendable {
     /// 성공한 쓰기 요청 뒤에만 호출한다 (실패하면 화면을 흔들 이유가 없다).
     private static func broadcastChange(_ updated: UserBookDto?) {
         NotificationCenter.default.post(name: .snippetUserBookChanged, object: updated)
-    }
-
-    private static func yearMonthQuery(_ year: Int?, _ month: Int?) -> [URLQueryItem] {
-        var items: [URLQueryItem] = []
-        if let year { items.append(URLQueryItem(name: "year", value: String(year))) }
-        if let month { items.append(URLQueryItem(name: "month", value: String(month))) }
-        return items
     }
 }

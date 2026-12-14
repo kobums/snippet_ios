@@ -10,11 +10,7 @@ struct ReadingGoalService: Sendable {
 
     /// GET /readinggoals?year= (기본 올해). 호출부는 실패 시 `.empty(year:)` 폴백 권장.
     func fetch(year: Int? = nil) async throws -> ReadingGoalDto {
-        var queryItems: [URLQueryItem] = []
-        if let year {
-            queryItems.append(URLQueryItem(name: "year", value: String(year)))
-        }
-        return try await client.request(Endpoint(.get, "/readinggoals", queryItems: queryItems))
+        try await client.request(Endpoint(.get, "/readinggoals", queryItems: .period(year: year)))
     }
 
     /// PUT /readinggoals — 목표 설정 (생략 시 서버 기본: 올해, 12권).

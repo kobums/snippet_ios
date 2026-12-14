@@ -12,7 +12,7 @@ struct AppVersionService: Sendable {
     func check(version: String = AppVersionInfo.current) async throws -> AppVersionDto {
         try await client.request(
             Endpoint(.get, "/appversion", queryItems: [
-                URLQueryItem(name: "platform", value: "ios"),
+                URLQueryItem(name: "platform", value: APIConfig.platform),
                 URLQueryItem(name: "version", value: version),
             ])
         )

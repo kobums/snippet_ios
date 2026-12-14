@@ -23,7 +23,7 @@ struct ReadingSessionService: Sendable {
     func fetchByBook(userBookId: Int) async throws -> [ReadingSessionDto] {
         try await client.request(
             Endpoint(.get, "/readingsessions/bybook", queryItems: [
-                URLQueryItem(name: "userBookId", value: String(userBookId)),
+                URLQueryItem(name: "userBookId", value: userBookId),
             ])
         )
     }

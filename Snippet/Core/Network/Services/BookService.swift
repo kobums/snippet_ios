@@ -13,7 +13,7 @@ struct BookService: Sendable {
         try await client.request(
             Endpoint(.get, "/books/search", queryItems: [
                 URLQueryItem(name: "query", value: query),
-                URLQueryItem(name: "page", value: String(page)),
+                URLQueryItem(name: "page", value: page),
             ])
         )
     }
@@ -32,8 +32,8 @@ struct BookService: Sendable {
                 queryItems.append(URLQueryItem(name: name, value: value))
             }
         }
-        queryItems.append(URLQueryItem(name: "pageNo", value: String(query.pageNo)))
-        queryItems.append(URLQueryItem(name: "pageSize", value: String(query.pageSize)))
+        queryItems.append(URLQueryItem(name: "pageNo", value: query.pageNo))
+        queryItems.append(URLQueryItem(name: "pageSize", value: query.pageSize))
         return try await client.request(Endpoint(.get, "/books/popular", queryItems: queryItems))
     }
 
@@ -41,7 +41,7 @@ struct BookService: Sendable {
     func recommend(limit: Int = 6) async throws -> [BookRecommendDto] {
         try await client.request(
             Endpoint(.get, "/books/recommend", queryItems: [
-                URLQueryItem(name: "limit", value: String(limit)),
+                URLQueryItem(name: "limit", value: limit),
             ])
         )
     }

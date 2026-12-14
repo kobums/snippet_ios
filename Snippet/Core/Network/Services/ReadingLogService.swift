@@ -11,10 +11,7 @@ struct ReadingLogService: Sendable {
     /// GET /readinglogs/daily?year=&month= — 일별 읽은 페이지 (읽은 날만 반환).
     func daily(year: Int, month: Int) async throws -> [DailyPagesDto] {
         try await client.request(
-            Endpoint(.get, "/readinglogs/daily", queryItems: [
-                URLQueryItem(name: "year", value: String(year)),
-                URLQueryItem(name: "month", value: String(month)),
-            ])
+            Endpoint(.get, "/readinglogs/daily", queryItems: .period(year: year, month: month))
         )
     }
 }
