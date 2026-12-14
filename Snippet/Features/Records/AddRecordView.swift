@@ -210,7 +210,7 @@ struct AddRecordView: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: AppRadius.cardLarge))
+            .filledCardBackground()
         }
     }
 

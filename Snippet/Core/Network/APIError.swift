@@ -12,7 +12,6 @@ enum APIError: Error, LocalizedError, Sendable {
     case validation(String)
     case server(statusCode: Int?, message: String)
     case decoding(String)
-    case cache(String)
     case unknown(String)
 
     /// 사용자 노출 메시지.
@@ -23,7 +22,6 @@ enum APIError: Error, LocalizedError, Sendable {
         case .validation(let message): return message
         case .server(_, let message): return message
         case .decoding: return "알 수 없는 오류가 발생했습니다"
-        case .cache(let message): return message
         case .unknown(let message): return message
         }
     }

@@ -122,7 +122,7 @@ struct SnippetRevealView: View {
     private func renderAndShare() {
         isRenderingShare = true
         Task { @MainActor in
-            let image = ShareCardRenderer.render(
+            let url = ShareCardRenderer.renderPNG(
                 mode: .snippet(
                     text: item.text,
                     tag: item.tag,
@@ -131,7 +131,7 @@ struct SnippetRevealView: View {
                 ),
                 background: .gradient
             )
-            if let image, let url = ShareCardRenderer.saveTempPNG(image) {
+            if let url {
                 shareRenderedURL = url
                 isRenderingShare = false
                 showShareSheet = true

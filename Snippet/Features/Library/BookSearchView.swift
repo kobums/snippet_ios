@@ -216,10 +216,6 @@ struct AddBookSheet: View {
         _selectedType = State(initialValue: preselectedType == .wish ? .wish : (preselectedType == .borrow ? .borrow : .have))
     }
 
-    private var dateStr: String {
-        APIDate.dayString()
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 28) {
             // 헤더 — 취소 / 타이틀 (self-sizing 시트라 NavigationStack 대신 직접 구성)
@@ -248,19 +244,11 @@ struct AddBookSheet: View {
                     .foregroundStyle(.secondary)
 
                 GlassSegmentedControl(
-                    segments: [
-                        (BookType.wish, "위시리스트"),
-                        (BookType.have, "소장"),
-                        (BookType.borrow, "대출"),
-                    ],
+                    segments: BookType.addable.map { (value: $0, title: $0.label) },
                     selection: $selectedType
                 )
                 .onChange(of: selectedType) { _, newType in
-                    if newType == .wish {
-                        selectedStatus = .none
-                    } else if selectedStatus == .none {
-                        selectedStatus = .waiting
-                    }
+                    selectedStatus = selectedStatus.adjusted(for: newType)
                 }
             }
 
@@ -273,11 +261,7 @@ struct AddBookSheet: View {
                         .foregroundStyle(.secondary)
 
                     GlassSegmentedControl(
-                        segments: [
-                            (BookStatus.waiting, "읽을 예정"),
-                            (BookStatus.reading, "읽는 중"),
-                            (BookStatus.completed, "완독"),
-                        ],
+                        segments: BookStatus.addable.map { (value: $0, title: $0.label) },
                         selection: $selectedStatus
                     )
                 }
@@ -309,11 +293,7 @@ struct AddBookSheet: View {
                 coverUrl: book.coverUrl,
                 totalPage: book.totalPage ?? 0,
                 type: selectedType,
-                status: selectedType == .wish ? .none : selectedStatus,
-                readPage: 0,
-                startDate: selectedStatus == .reading || selectedStatus == .completed ? dateStr : "",
-                endDate: selectedStatus == .completed ? dateStr : "",
-                createDate: dateStr
+                selectedStatus: selectedStatus
             )
             onAdd(request)
         } label: {

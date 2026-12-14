@@ -7,6 +7,18 @@ enum BookType: String, Codable, CaseIterable, Sendable {
     case have
     case borrow
     case returned = "return"
+
+    /// 서재에 새로 담을 때 고를 수 있는 분류 (반납은 대출 책에서만 바뀐다).
+    static let addable: [BookType] = [.wish, .have, .borrow]
+
+    var label: String {
+        switch self {
+        case .wish: return "위시리스트"
+        case .have: return "소장"
+        case .borrow: return "대출"
+        case .returned: return "반납"
+        }
+    }
 }
 
 /// 독서 상태. "none"은 wish 전용.
@@ -16,6 +28,25 @@ enum BookStatus: String, Codable, CaseIterable, Sendable {
     case reading
     case completed
     case dropped
+
+    /// 서재에 새로 담을 때 고를 수 있는 상태.
+    static let addable: [BookStatus] = [.waiting, .reading, .completed]
+
+    var label: String {
+        switch self {
+        case .waiting: return "읽을 예정"
+        case .reading: return "읽는 중"
+        case .completed: return "완독"
+        case .dropped: return "중단"
+        case .none: return ""
+        }
+    }
+
+    /// 분류가 바뀐 뒤의 상태 — 위시는 상태가 없고(.none), 위시에서 벗어나면 읽을 예정으로 시작한다.
+    func adjusted(for type: BookType) -> BookStatus {
+        if type == .wish { return .none }
+        return self == .none ? .waiting : self
+    }
 }
 
 /// 독서 기록 타입. 알 수 없는 값은 snippet으로 폴백 (문서 §4.1).

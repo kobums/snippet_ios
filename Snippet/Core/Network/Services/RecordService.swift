@@ -8,26 +8,17 @@ struct RecordService: Sendable {
         self.client = client
     }
 
-    /// GET /records — 내 기록 전체 (앱 미사용, 백엔드 존재).
-    func fetchAll() async throws -> [RecordDto] {
-        try await client.request(Endpoint(.get, "/records"))
-    }
-
     /// GET /records/bybook — 책별 기록.
     func fetchByBook(bookId: Int, type: RecordType? = nil) async throws -> [RecordDto] {
-        var queryItems = [URLQueryItem(name: "bookId", value: String(bookId))]
-        if let type {
-            queryItems.append(URLQueryItem(name: "type", value: type.rawValue))
-        }
+        var queryItems = [URLQueryItem(name: "bookId", value: bookId)]
+        queryItems.append("type", ifPresent: type?.rawValue)
         return try await client.request(Endpoint(.get, "/records/bybook", queryItems: queryItems))
     }
 
     /// GET /records/monthly — 월별 기록.
     func fetchMonthly(year: Int? = nil, month: Int? = nil, type: RecordType? = nil) async throws -> [RecordDto] {
-        var queryItems: [URLQueryItem] = []
-        if let year { queryItems.append(URLQueryItem(name: "year", value: String(year))) }
-        if let month { queryItems.append(URLQueryItem(name: "month", value: String(month))) }
-        if let type { queryItems.append(URLQueryItem(name: "type", value: type.rawValue)) }
+        var queryItems: [URLQueryItem] = .period(year: year, month: month)
+        queryItems.append("type", ifPresent: type?.rawValue)
         return try await client.request(Endpoint(.get, "/records/monthly", queryItems: queryItems))
     }
 

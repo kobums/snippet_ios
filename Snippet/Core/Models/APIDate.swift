@@ -36,11 +36,6 @@ enum APIDate {
         return "\(parts[0]).\(parts[1]).\(parts[2])"
     }
 
-    /// 앱 → 서버 ISO LocalDateTime 문자열 (Dart toIso8601String 호환).
-    static func dateTimeString(from date: Date = Date()) -> String {
-        makeFormatter("yyyy-MM-dd'T'HH:mm:ss.SSSSSS").string(from: date)
-    }
-
     /// 앱 → 서버 "yyyy-MM-dd" 문자열 (sessionDate 등).
     static func dayString(from date: Date = Date()) -> String {
         makeFormatter("yyyy-MM-dd").string(from: date)

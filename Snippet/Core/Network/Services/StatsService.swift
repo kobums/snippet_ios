@@ -11,7 +11,7 @@ struct StatsService: Sendable {
     /// GET /userbooks/stats/monthly?year= (기본 올해)
     func monthly(year: Int? = nil) async throws -> [MonthlyStatsDto] {
         try await client.request(
-            Endpoint(.get, "/userbooks/stats/monthly", queryItems: Self.yearQuery(year))
+            Endpoint(.get, "/userbooks/stats/monthly", queryItems: .period(year: year))
         )
     }
 
@@ -23,19 +23,14 @@ struct StatsService: Sendable {
     /// GET /userbooks/stats/category?year=
     func category(year: Int? = nil) async throws -> [CategoryStatsDto] {
         try await client.request(
-            Endpoint(.get, "/userbooks/stats/category", queryItems: Self.yearQuery(year))
+            Endpoint(.get, "/userbooks/stats/category", queryItems: .period(year: year))
         )
     }
 
     /// GET /userbooks/stats/insights?year=
     func insights(year: Int? = nil) async throws -> ReadingInsightsDto {
         try await client.request(
-            Endpoint(.get, "/userbooks/stats/insights", queryItems: Self.yearQuery(year))
+            Endpoint(.get, "/userbooks/stats/insights", queryItems: .period(year: year))
         )
-    }
-
-    private static func yearQuery(_ year: Int?) -> [URLQueryItem] {
-        guard let year else { return [] }
-        return [URLQueryItem(name: "year", value: String(year))]
     }
 }

@@ -18,8 +18,22 @@ enum ShareCardRenderer {
         mode: ShareCardMode,
         background: ShareCardBackground
     ) -> UIImage? {
-        let card = ShareCardView(mode: mode, background: background)
-        let renderer = ImageRenderer(content: card)
+        renderImage(ShareCardView(mode: mode, background: background))
+    }
+
+    /// 공유 카드를 렌더링해 임시 PNG로 저장하고 파일 URL을 반환한다. 실패 시 nil.
+    static func renderPNG(
+        mode: ShareCardMode,
+        background: ShareCardBackground
+    ) -> URL? {
+        guard let image = render(mode: mode, background: background) else { return nil }
+        return saveTempPNG(image)
+    }
+
+    /// 고정 크기(360×450pt) 공유용 뷰를 3x로 렌더링한다 → 1080×1350 px.
+    /// 캘린더·메모 카드처럼 `ShareCardView`가 아닌 공유 이미지도 같은 배율을 쓴다.
+    static func renderImage<Content: View>(_ content: Content) -> UIImage? {
+        let renderer = ImageRenderer(content: content)
         renderer.scale = 3.0   // 3x → 1080×1350 px
         return renderer.uiImage
     }

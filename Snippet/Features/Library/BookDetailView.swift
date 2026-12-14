@@ -292,15 +292,15 @@ struct BookDetailView: View {
                         Task { await saveUpdate(.init(type: newType)) }
                     }
                 )) {
-                    Text("위시리스트").tag(BookType.wish)
-                    Text("소장").tag(BookType.have)
-                    Text("대출").tag(BookType.borrow)
+                    ForEach(BookType.addable, id: \.self) { type in
+                        Text(type.label).tag(type)
+                    }
                     if localBook.type == .returned {
-                        Text("반납").tag(BookType.returned)
+                        Text(BookType.returned.label).tag(BookType.returned)
                     }
                 }
             } label: {
-                chipLabel(typeLabel(localBook.type))
+                chipLabel(localBook.type.label)
             }
             .buttonStyle(.glass)
             .buttonBorderShape(.capsule)
@@ -314,13 +314,12 @@ struct BookDetailView: View {
                             Task { await saveUpdate(.init(status: newStatus)) }
                         }
                     )) {
-                        Text("읽을 예정").tag(BookStatus.waiting)
-                        Text("읽는 중").tag(BookStatus.reading)
-                        Text("완독").tag(BookStatus.completed)
-                        Text("중단").tag(BookStatus.dropped)
+                        ForEach([BookStatus.waiting, .reading, .completed, .dropped], id: \.self) { status in
+                            Text(status.label).tag(status)
+                        }
                     }
                 } label: {
-                    chipLabel(statusLabel(localBook.status))
+                    chipLabel(localBook.status.label)
                 }
                 .buttonStyle(.glass)
                 .buttonBorderShape(.capsule)
@@ -399,7 +398,7 @@ struct BookDetailView: View {
             }
         }
         .padding()
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: AppRadius.cardLarge))
+        .filledCardBackground()
         // 진행률 변경은 현재 값에서 목표 값으로 스프링 전환 (바 + 퍼센트 동시).
         .animation(.smooth(duration: 0.5), value: localBook.progress)
     }
@@ -492,7 +491,7 @@ struct BookDetailView: View {
                 ratingRow
             }
         }
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: AppRadius.cardLarge))
+        .filledCardBackground()
     }
 
     private var rowDivider: some View {
@@ -709,30 +708,11 @@ struct BookDetailView: View {
             Spacer(minLength: 0)
         }
         .padding()
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
+        .filledCardBackground()
         .padding(.horizontal)
     }
 
     // MARK: - 헬퍼
-
-    private func typeLabel(_ type: BookType) -> String {
-        switch type {
-        case .wish: return "위시리스트"
-        case .have: return "소장"
-        case .borrow: return "대출"
-        case .returned: return "반납"
-        }
-    }
-
-    private func statusLabel(_ status: BookStatus) -> String {
-        switch status {
-        case .waiting: return "읽을 예정"
-        case .reading: return "읽는 중"
-        case .completed: return "완독"
-        case .dropped: return "중단"
-        case .none: return ""
-        }
-    }
 
     /// 서버 저장 후 응답으로 화면 갱신. 실패 시 알림을 띄우고 입력값을 원래대로 되돌린다.
     /// - Returns: 저장 성공 여부
@@ -903,7 +883,7 @@ private struct BookDetailRecordCard: View {
                 .multilineTextAlignment(.leading)
         }
         .padding(12)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
+        .filledCardBackground(cornerRadius: 10)
     }
 }
 
@@ -912,20 +892,13 @@ private struct BookDetailRecordCard: View {
 private struct BookDetailSessionCard: View {
     let session: ReadingSessionDto
 
-    var durationText: String {
-        let h = session.durationSeconds / 3600
-        let m = (session.durationSeconds % 3600) / 60
-        if h > 0 { return "\(h)시간 \(m)분" }
-        return "\(m)분"
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text(session.sessionDate)
                     .font(.subheadline.weight(.medium))
                 Spacer()
-                Text(durationText)
+                Text(session.durationText)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -945,7 +918,7 @@ private struct BookDetailSessionCard: View {
             }
         }
         .padding(12)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
+        .filledCardBackground(cornerRadius: 10)
     }
 }
 

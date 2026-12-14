@@ -291,13 +291,6 @@ final class LibraryViewModel {
         await loadPopular()
     }
 
-    func applyPopularFilter(kdc: String? = nil, age: String? = nil, gender: String? = nil) async {
-        popularQuery.kdc = kdc
-        popularQuery.age = age
-        popularQuery.gender = gender
-        await loadPopular(refresh: true)
-    }
-
     // MARK: - 책 상세용 기록/세션
 
     func loadBookRecords(bookId: Int) async {

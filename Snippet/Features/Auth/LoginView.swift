@@ -131,7 +131,7 @@ struct LoginView: View {
                     .onSubmit { focusedField = .password }
             }
             .padding(14)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
+            .filledCardBackground()
 
             if let emailError {
                 Text(emailError)
@@ -172,7 +172,7 @@ struct LoginView: View {
                 .buttonStyle(.plain)
             }
             .padding(14)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
+            .filledCardBackground()
 
             if let passwordError {
                 Text(passwordError)

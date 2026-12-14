@@ -23,9 +23,6 @@ extension Font {
     /// 책 제목 소 (headline 상당, 세리프 semibold) — 책 헤더, 목록 제목.
     static let serifHeadline = Font.system(size: 17, weight: .semibold, design: .serif)
 
-    /// 브랜드 로고 워드마크 (28pt, light 세리프, 자간 5). `brandWordmarkStyle()`과 함께 사용 권장.
-    static let brandWordmark = Font.system(size: 28, weight: .light, design: .serif)
-
     /// 통계 숫자 대 (40pt, semibold) — 대시보드 초대형 숫자.
     static let statValueLarge = Font.system(size: 40, weight: .semibold)
 
@@ -43,12 +40,5 @@ extension View {
         self
             .font(.quote)
             .lineSpacing(8)
-    }
-
-    /// 브랜드 워드마크 스타일: 28pt light + 자간 5.
-    func brandWordmarkStyle() -> some View {
-        self
-            .font(.brandWordmark)
-            .kerning(5)
     }
 }

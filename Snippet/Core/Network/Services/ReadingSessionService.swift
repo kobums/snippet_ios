@@ -23,16 +23,7 @@ struct ReadingSessionService: Sendable {
     func fetchByBook(userBookId: Int) async throws -> [ReadingSessionDto] {
         try await client.request(
             Endpoint(.get, "/readingsessions/bybook", queryItems: [
-                URLQueryItem(name: "userBookId", value: String(userBookId)),
-            ])
-        )
-    }
-
-    /// GET /readingsessions/stats — 책별 세션 통계. 호출부는 실패 시 `.empty` 폴백 권장.
-    func stats(userBookId: Int) async throws -> ReadingSessionStatsDto {
-        try await client.request(
-            Endpoint(.get, "/readingsessions/stats", queryItems: [
-                URLQueryItem(name: "userBookId", value: String(userBookId)),
+                URLQueryItem(name: "userBookId", value: userBookId),
             ])
         )
     }

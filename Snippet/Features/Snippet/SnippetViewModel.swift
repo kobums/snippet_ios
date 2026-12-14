@@ -51,7 +51,7 @@ final class SnippetViewModel {
         // 화면에 남은 카드를 빼지 않으면 서버가 같은 카드를 다시 내려줘 cards에
         // 중복 id가 생기고, ForEach가 중복 id 경고/고스트 렌더링을 일으킨다.
         let excludeIds = seenIds + cards.map(\.id)
-        if let response = try? await service.fetchCards(count: 10, excludeIds: excludeIds.isEmpty ? nil : excludeIds) {
+        if let response = try? await service.fetchCards(count: APIConfig.snippetFetchCount, excludeIds: excludeIds.isEmpty ? nil : excludeIds) {
             let known = Set(excludeIds)
             let fresh = response.cards.filter { !known.contains($0.id) }
             cards.append(contentsOf: fresh)
@@ -85,8 +85,8 @@ final class SnippetViewModel {
 
         syncWidget()
 
-        // 남은 카드 < 3 이면 자동 추가 fetch
-        if cards.count < 3 && remainingToday != 0 {
+        // 남은 카드가 기준보다 적으면 자동 추가 fetch
+        if cards.count < APIConfig.snippetLowThreshold && remainingToday != 0 {
             await fetchSnippets()
         }
 

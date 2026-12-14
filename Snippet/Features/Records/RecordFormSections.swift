@@ -64,7 +64,7 @@ struct RecordContentSection: View {
                         }
                     }
             }
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: AppRadius.cardLarge))
+            .filledCardBackground()
         }
     }
 
@@ -128,7 +128,7 @@ struct RecordDetailFieldsSection: View {
                 }
             }
             .padding(12)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: AppRadius.cardLarge))
+            .filledCardBackground()
         }
     }
 }
@@ -152,7 +152,7 @@ struct RecordVisibilitySection: View {
                 }
             }
             .padding(12)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: AppRadius.cardLarge))
+            .filledCardBackground()
         }
     }
 }

@@ -17,12 +17,15 @@ enum APIConfig {
     /// 요청 타임아웃 (Flutter connectTimeout 5초에 대응).
     static let requestTimeout: TimeInterval = 15
 
+    /// 서버에 알리는 플랫폼 식별값 (`X-App-Platform` 헤더, `/appversion?platform=`).
+    static let platform = "ios"
+
     /// iOS App Group (홈 위젯 공유).
     static let appGroupId = "group.com.gowoobro.snippet"
 
     /// 스와이프 카드 1회 fetch 개수.
     static let snippetFetchCount = 10
 
-    /// 카드가 이 개수 이하로 남으면 추가 fetch.
+    /// 남은 카드가 이 개수보다 적어지면 추가 fetch.
     static let snippetLowThreshold = 3
 }

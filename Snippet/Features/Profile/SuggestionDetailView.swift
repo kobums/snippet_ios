@@ -43,7 +43,7 @@ struct SuggestionDetailView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
+                    .filledCardBackground()
 
                 // 관리자 답변 — 있으면 인용 블록, 없으면 대기 안내
                 if let answer = suggestion.answer, !answer.isEmpty {
@@ -79,7 +79,7 @@ struct SuggestionDetailView: View {
                         Spacer(minLength: 0)
                     }
                     .padding(14)
-                    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
+                    .filledCardBackground()
                 }
             }
             .padding(20)

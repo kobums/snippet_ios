@@ -14,7 +14,7 @@ struct SnippetService: Sendable {
         count: Int = APIConfig.snippetFetchCount,
         excludeIds: [Int]? = nil
     ) async throws -> SnippetCardsResponse {
-        var queryItems = [URLQueryItem(name: "count", value: String(count))]
+        var queryItems = [URLQueryItem(name: "count", value: count)]
         if let excludeIds, !excludeIds.isEmpty {
             queryItems.append(URLQueryItem(
                 name: "excludeIds",

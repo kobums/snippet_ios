@@ -15,7 +15,7 @@ enum AppRadius {
     static let card: CGFloat = 8
     /// 큰 카드·그리드 셀 (12)
     static let cardLarge: CGFloat = 12
-    /// 시트·다이얼로그 (16)
+    /// 시트·다이얼로그·섹션 패널 (16)
     static let sheet: CGFloat = 16
     /// 스와이프 카드 (20)
     static let swipeCard: CGFloat = 20

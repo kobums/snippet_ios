@@ -315,10 +315,6 @@ private struct AddPopularBookSheet: View {
     @State private var selectedType: BookType = .have
     @State private var selectedStatus: BookStatus = .waiting
 
-    private var dateStr: String {
-        APIDate.dayString()
-    }
-
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -340,7 +336,7 @@ private struct AddPopularBookSheet: View {
                         Spacer()
                     }
                     .padding()
-                    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
+                    .filledCardBackground()
 
                     // 분류
                     VStack(alignment: .leading, spacing: 8) {
@@ -348,16 +344,11 @@ private struct AddPopularBookSheet: View {
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.secondary)
                         GlassSegmentedControl(
-                            segments: [
-                                (BookType.wish, "위시리스트"),
-                                (BookType.have, "소장"),
-                                (BookType.borrow, "대출"),
-                            ],
+                            segments: BookType.addable.map { (value: $0, title: $0.label) },
                             selection: $selectedType
                         )
                         .onChange(of: selectedType) { _, newType in
-                            if newType == .wish { selectedStatus = .none }
-                            else if selectedStatus == .none { selectedStatus = .waiting }
+                            selectedStatus = selectedStatus.adjusted(for: newType)
                         }
                     }
 
@@ -368,11 +359,7 @@ private struct AddPopularBookSheet: View {
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(.secondary)
                             GlassSegmentedControl(
-                                segments: [
-                                    (BookStatus.waiting, "읽을 예정"),
-                                    (BookStatus.reading, "읽는 중"),
-                                    (BookStatus.completed, "완독"),
-                                ],
+                                segments: BookStatus.addable.map { (value: $0, title: $0.label) },
                                 selection: $selectedStatus
                             )
                         }
@@ -389,11 +376,7 @@ private struct AddPopularBookSheet: View {
                             coverUrl: book.coverUrl,
                             totalPage: 0,
                             type: selectedType,
-                            status: selectedType == .wish ? .none : selectedStatus,
-                            readPage: 0,
-                            startDate: selectedStatus == .reading || selectedStatus == .completed ? dateStr : "",
-                            endDate: selectedStatus == .completed ? dateStr : "",
-                            createDate: dateStr
+                            selectedStatus: selectedStatus
                         )
                         // 피드백은 실제 결과가 나온 뒤에 — 성공을 미리 알리지 않는다.
                         Task { Haptics.notify(success: await viewModel.addBook(request)) }
