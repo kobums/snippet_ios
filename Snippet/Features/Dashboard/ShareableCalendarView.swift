@@ -34,9 +34,6 @@ struct ShareableCalendarView: View {
     static let cardWidth: CGFloat  = 360
     static let cardHeight: CGFloat = 450
 
-    private let weekdaySymbols = ["일", "월", "화", "수", "목", "금", "토"]
-    private let calendar = Calendar.current
-
     // ── 시맨틱 색상 ──
     private var bgColor: Color { isDark ? Color(red: 0.110, green: 0.110, blue: 0.118) : Color(.systemGroupedBackground) }
     private var cardBg: Color { isDark ? Color(red: 0.173, green: 0.173, blue: 0.180) : .white }
@@ -51,23 +48,7 @@ struct ShareableCalendarView: View {
         Dictionary(grouping: books, by: { $0.day })
     }
 
-    private var daysInMonth: Int {
-        var comps = DateComponents()
-        comps.year = year
-        comps.month = month
-        guard let date = calendar.date(from: comps),
-              let range = calendar.range(of: .day, in: .month, for: date) else { return 30 }
-        return range.count
-    }
-
-    private var firstWeekday: Int {
-        var comps = DateComponents()
-        comps.year = year
-        comps.month = month
-        comps.day = 1
-        guard let date = calendar.date(from: comps) else { return 0 }
-        return (calendar.component(.weekday, from: date) - 1 + 7) % 7
-    }
+    private var monthGrid: CalendarMonth { CalendarMonth(year: year, month: month) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -119,7 +100,7 @@ struct ShareableCalendarView: View {
 
     private var weekdayHeader: some View {
         HStack(spacing: 0) {
-            ForEach(Array(weekdaySymbols.enumerated()), id: \.offset) { idx, symbol in
+            ForEach(Array(CalendarMonth.weekdaySymbols.enumerated()), id: \.offset) { idx, symbol in
                 Text(symbol)
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(
@@ -166,10 +147,8 @@ struct ShareableCalendarView: View {
             }
             // col 4, 6은 통계 셀이 2칸을 차지하므로 생략
         } else {
-            let cellIndex = row * 7 + col
-            let day = cellIndex - firstWeekday + 1
             Group {
-                if day >= 1 && day <= daysInMonth {
+                if let day = monthGrid.day(row: row, column: col) {
                     dayCell(day: day, dayBooks: booksByDay[day] ?? [])
                 } else {
                     Color.clear
@@ -291,16 +270,9 @@ enum CalendarCoverPrefetcher {
     ///   - books: 완독(status == .completed) 도서.
     ///   - year/month: 대상 연·월 (endDate가 해당 월인 것만 포함).
     static func prefetch(books: [UserBookDto], year: Int, month: Int) async -> [CalendarShareBook] {
-        let calendar = Calendar.current
-
         // endDate가 대상 월인 완독 도서만 추림
         let target: [(UserBookDto, Int)] = books.compactMap { book in
-            guard book.status == .completed,
-                  let end = book.endDate,
-                  let date = APIDate.parseDay(end) ?? APIDate.parseDateTime(end) else { return nil }
-            let comps = calendar.dateComponents([.year, .month, .day], from: date)
-            guard comps.year == year, comps.month == month, let day = comps.day else { return nil }
-            return (book, day)
+            book.completedDay(year: year, month: month).map { (book, $0) }
         }
 
         // 표지 동시 다운로드

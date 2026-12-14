@@ -155,54 +155,16 @@ struct FullCalendarView: View {
     let month: Int
     let books: [UserBookDto]
 
-    private let weekdaySymbols = ["일", "월", "화", "수", "목", "금", "토"]
-    private let calendar = Calendar.current
-
-    private var completedByDay: [Int: [UserBookDto]] {
-        var result: [Int: [UserBookDto]] = [:]
-        for book in books where book.status == .completed {
-            if let end = book.endDate,
-               let date = APIDate.parseDay(end) ?? APIDate.parseDateTime(end) {
-                let comps = calendar.dateComponents([.year, .month, .day], from: date)
-                if comps.year == year, comps.month == month, let day = comps.day {
-                    result[day, default: []].append(book)
-                }
-            }
-        }
-        return result
-    }
-
-    private var daysInMonth: Int {
-        var comps = DateComponents()
-        comps.year = year
-        comps.month = month
-        guard let date = calendar.date(from: comps),
-              let range = calendar.range(of: .day, in: .month, for: date) else { return 30 }
-        return range.count
-    }
-
-    private var firstWeekday: Int {
-        var comps = DateComponents()
-        comps.year = year
-        comps.month = month
-        comps.day = 1
-        guard let date = calendar.date(from: comps) else { return 0 }
-        return (calendar.component(.weekday, from: date) - 1 + 7) % 7
-    }
-
-    private var todayDay: Int? {
-        let c = calendar.dateComponents([.year, .month, .day], from: .now)
-        guard c.year == year, c.month == month else { return nil }
-        return c.day
-    }
-
     private var cellBackground: Color { Color(.secondarySystemGroupedBackground) }
+        let grid = CalendarMonth(year: year, month: month)
+        let completedByDay = books.completedByDay(year: year, month: month)
+        let today = grid.today
 
     var body: some View {
         VStack(spacing: 0) {
             // 요일 헤더
             HStack(spacing: 0) {
-                ForEach(Array(weekdaySymbols.enumerated()), id: \.offset) { idx, symbol in
+                ForEach(Array(CalendarMonth.weekdaySymbols.enumerated()), id: \.offset) { idx, symbol in
                     Text(symbol)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(idx == 0 ? Color(.systemRed) : idx == 6 ? Color(.systemBlue) : .secondary)
@@ -212,21 +174,17 @@ struct FullCalendarView: View {
             .padding(.vertical, 8)
 
             // 날짜 그리드 — 공유 카드와 동일한 타일 스타일 (3pt 갭)
-            let totalCells = firstWeekday + daysInMonth
-            let rows = Int(ceil(Double(totalCells) / 7.0))
             VStack(spacing: 3) {
-                ForEach(0..<rows, id: \.self) { row in
+                ForEach(0..<grid.weekCount, id: \.self) { row in
                     HStack(spacing: 3) {
                         ForEach(0..<7, id: \.self) { col in
-                            let cellIndex = row * 7 + col
-                            let day = cellIndex - firstWeekday + 1
                             Group {
-                                if day >= 1 && day <= daysInMonth {
+                                if let day = grid.day(row: row, column: col) {
                                     LargeDayCell(
                                         day: day,
                                         month: month,
                                         books: completedByDay[day] ?? [],
-                                        isToday: day == todayDay
+                                        isToday: day == today
                                     )
                                 } else {
                                     Color.clear
