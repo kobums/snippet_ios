@@ -178,7 +178,7 @@ private struct PeriodStatsTab: View {
                         .frame(height: 220)
                     }
                     .padding(16)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+                    .materialPanelBackground()
                     .padding(.horizontal, 16)
 
                     // 월별 카드 목록
@@ -232,7 +232,7 @@ private struct PeriodStatsTab: View {
                             .frame(maxWidth: .infinity)
                         }
                         .padding(16)
-                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+                        .materialPanelBackground()
                         .padding(.horizontal, 16)
 
                         // 연도별 행
@@ -247,11 +247,7 @@ private struct PeriodStatsTab: View {
                                         .foregroundStyle(.secondary)
                                 }
                                 .padding(14)
-                                .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 12))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .stroke(Color(.separator), lineWidth: 0.5)
-                                )
+                                .outlinedCardBackground()
                                 .padding(.horizontal, 16)
                             }
                         }
@@ -309,11 +305,7 @@ private struct CategoryStatsTab: View {
                                     .foregroundStyle(.secondary)
                             }
                             .padding(14)
-                            .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 12))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 12)
-                                    .stroke(Color(.separator), lineWidth: 0.5)
-                            )
+                            .outlinedCardBackground()
                             .padding(.horizontal, 16)
                         }
                     }
@@ -449,7 +441,7 @@ private struct InsightHeroCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+        .materialPanelBackground()
     }
 }
 
@@ -494,7 +486,7 @@ private struct InsightStatCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+        .materialPanelBackground()
     }
 }
 
@@ -530,7 +522,7 @@ private struct InsightBookCard: View {
             Spacer()
         }
         .padding(16)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+        .materialPanelBackground()
     }
 }
 

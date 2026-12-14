@@ -398,7 +398,7 @@ struct BookDetailView: View {
             }
         }
         .padding()
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: AppRadius.cardLarge))
+        .filledCardBackground()
         // 진행률 변경은 현재 값에서 목표 값으로 스프링 전환 (바 + 퍼센트 동시).
         .animation(.smooth(duration: 0.5), value: localBook.progress)
     }
@@ -491,7 +491,7 @@ struct BookDetailView: View {
                 ratingRow
             }
         }
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: AppRadius.cardLarge))
+        .filledCardBackground()
     }
 
     private var rowDivider: some View {
@@ -708,7 +708,7 @@ struct BookDetailView: View {
             Spacer(minLength: 0)
         }
         .padding()
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
+        .filledCardBackground()
         .padding(.horizontal)
     }
 
@@ -883,7 +883,7 @@ private struct BookDetailRecordCard: View {
                 .multilineTextAlignment(.leading)
         }
         .padding(12)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
+        .filledCardBackground(cornerRadius: 10)
     }
 }
 
@@ -918,7 +918,7 @@ private struct BookDetailSessionCard: View {
             }
         }
         .padding(12)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
+        .filledCardBackground(cornerRadius: 10)
     }
 }
 

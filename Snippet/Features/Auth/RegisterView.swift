@@ -166,7 +166,7 @@ struct RegisterView: View {
                     .onSubmit { focusedField = .email }
             }
             .padding(14)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
+            .filledCardBackground()
 
             if let nameError {
                 inlineError(nameError)
@@ -192,7 +192,7 @@ struct RegisterView: View {
                         .onChange(of: email) { _, _ in resetCodeStateIfNeeded() }
                 }
                 .padding(14)
-                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
+                .filledCardBackground()
 
                 Button {
                     sendCode()
@@ -272,7 +272,7 @@ struct RegisterView: View {
             .monospacedDigit()
             .frame(maxWidth: .infinity)
             .frame(height: 52)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
+            .filledCardBackground(cornerRadius: 10)
             .overlay(
                 RoundedRectangle(cornerRadius: 10)
                     .strokeBorder(isActive ? Color.accentColor : Color(.separator), lineWidth: isActive ? 1.5 : 0.5)
@@ -321,7 +321,7 @@ struct RegisterView: View {
                 .accessibilityLabel(isVisible.wrappedValue ? "\(title) 숨기기" : "\(title) 표시")
             }
             .padding(14)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
+            .filledCardBackground()
 
             if let error {
                 inlineError(error)

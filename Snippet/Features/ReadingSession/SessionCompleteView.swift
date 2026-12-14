@@ -423,6 +423,6 @@ struct SessionCompleteView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 14)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
+        .filledCardBackground()
     }
 }

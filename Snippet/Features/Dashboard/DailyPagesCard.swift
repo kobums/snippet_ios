@@ -22,7 +22,7 @@ struct DailyPagesCard: View {
                 .animation(.smooth(duration: 0.25), value: vm.dailyPages)
         }
         .padding(16)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+        .materialPanelBackground()
     }
 
     @ViewBuilder

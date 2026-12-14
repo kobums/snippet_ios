@@ -84,7 +84,7 @@ struct AddSuggestionView: View {
                     TextField("한 줄로 요약해주세요", text: $title)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 12)
-                        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
+                        .filledCardBackground()
                         .onChange(of: title) { _, new in
                             if new.count > 200 {
                                 title = String(new.prefix(200))
@@ -108,7 +108,7 @@ struct AddSuggestionView: View {
                         .frame(minHeight: 180)
                         .padding(10)
                         .scrollContentBackground(.hidden)
-                        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
+                        .filledCardBackground()
                         .overlay(
                             RoundedRectangle(cornerRadius: 12)
                                 .stroke(contentError != nil ? Color.red : Color.clear, lineWidth: 1)

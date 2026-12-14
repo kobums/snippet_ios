@@ -336,7 +336,7 @@ private struct AddPopularBookSheet: View {
                         Spacer()
                     }
                     .padding()
-                    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
+                    .filledCardBackground()
 
                     // 분류
                     VStack(alignment: .leading, spacing: 8) {

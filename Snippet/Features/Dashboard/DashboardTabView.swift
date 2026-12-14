@@ -500,7 +500,7 @@ struct ReadingGoalCard: View {
             }
         }
         .padding(16)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+        .materialPanelBackground()
         .alert("독서 목표 설정", isPresented: $showGoalDialog) {
             TextField("목표 권수", text: $goalInput)
                 .keyboardType(.numberPad)
@@ -556,7 +556,7 @@ private struct StreakCard: View {
             }
         }
         .padding(16)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+        .materialPanelBackground()
     }
 }
 
@@ -668,11 +668,7 @@ struct BookRowView: View {
             Spacer()
         }
         .padding(12)
-        .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 12))
-        .overlay(
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(Color(.separator), lineWidth: 0.5)
-        )
+        .outlinedCardBackground()
     }
 }
 
@@ -716,7 +712,7 @@ struct MonthlyBarChartView: View {
         }
         .padding(.vertical, 8)
         .padding(.horizontal, 16)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+        .materialPanelBackground()
     }
 }
 
@@ -762,7 +758,7 @@ struct CategoryDonutChartView: View {
             }
         }
         .padding(16)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+        .materialPanelBackground()
     }
 }
 
@@ -771,13 +767,13 @@ struct CategoryDonutChartView: View {
 struct MiniCalendarView: View {
 
     let year: Int
-        let grid = CalendarMonth(year: year, month: month)
-        let completedByDay = books.completedByDay(year: year, month: month)
-        let today = grid.today
     let month: Int
     let books: [UserBookDto]
 
     var body: some View {
+        let grid = CalendarMonth(year: year, month: month)
+        let completedByDay = books.completedByDay(year: year, month: month)
+        let today = grid.today
         VStack(spacing: 4) {
             // 요일 헤더
             HStack(spacing: 0) {
@@ -808,7 +804,7 @@ struct MiniCalendarView: View {
             }
         }
         .padding(12)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+        .materialPanelBackground()
     }
 }
 

@@ -232,7 +232,7 @@ struct EditRecordView: View {
                     Spacer()
                 }
                 .padding(12)
-                .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: AppRadius.cardLarge))
+                .filledCardBackground()
             }
             .disabled(bodyText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
@@ -259,7 +259,7 @@ struct EditRecordView: View {
                 Spacer()
             }
             .padding(.vertical, 13)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: AppRadius.cardLarge))
+            .filledCardBackground()
         }
         .disabled(isSaving || isDeleting)
         .confirmationDialog(

@@ -130,7 +130,7 @@ struct SuggestionView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
+        .filledCardBackground()
     }
 
     /// 상태 뱃지 — PENDING=보조색, COMPLETED=강조색.
