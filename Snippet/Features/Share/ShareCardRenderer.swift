@@ -49,7 +49,12 @@ enum ShareCardRenderer {
     ///     (파일 앱, AirDrop, 메일 첨부)에서도 순서가 지켜지도록 시각 바로 뒤에 3자리로 넣는다.
     /// - Returns: 저장 파일 URL. 실패 시 nil.
     static func saveTempPNG(_ image: UIImage, pageNumber: Int? = nil) -> URL? {
-        guard let data = image.pngData() else { return nil }
+        guard let data = image.pngData() else {
+            #if DEBUG
+            print("[Share] 공유 이미지를 PNG로 바꾸지 못함")
+            #endif
+            return nil
+        }
         let directory = shareTempDirectory
         let timestamp = Int(Date().timeIntervalSince1970)
         // 같은 초·같은 쪽 번호 안에서만 구분하면 되므로 UUID 앞 8자(32비트)면 충분하다.
@@ -64,7 +69,7 @@ enum ShareCardRenderer {
             return url
         } catch {
             #if DEBUG
-            print("ShareCardRenderer: 공유 이미지를 저장하지 못함 – \(error)")
+            print("[Share] 공유 이미지를 저장하지 못함 – \(error)")
             #endif
             return nil
         }
@@ -85,7 +90,7 @@ enum ShareCardRenderer {
     private static let shareTempFileExtension = "png"
     private static let shareTempFileGracePeriod: TimeInterval = 10 * 60
     /// 예전 버전이 tmp 바로 아래에 남긴 공유 파일을 지웠는지. 한 번만 훑으려고 기록한다.
-    private static let legacyCleanupDoneKey = "shareTempLegacyCleanupDone"
+    private static let legacyCleanupDoneKey = "share_temp_legacy_cleanup_done"
 
     /// 공유용 임시 PNG를 모아 두는 폴더(tmp/Share).
     private static var shareTempDirectory: URL {
@@ -118,12 +123,19 @@ enum ShareCardRenderer {
         guard !defaults.bool(forKey: legacyCleanupDoneKey) else { return }
         let fileManager = FileManager.default
         let temporaryDirectory = fileManager.temporaryDirectory
-        if let names = try? fileManager.contentsOfDirectory(atPath: temporaryDirectory.path) {
-            for name in names
-            where name.hasPrefix(shareTempFilePrefix) && name.hasSuffix(".\(shareTempFileExtension)") {
-                try? fileManager.removeItem(at: temporaryDirectory.appendingPathComponent(name))
+        guard let names = try? fileManager.contentsOfDirectory(atPath: temporaryDirectory.path) else { return }
+        var removedAll = true
+        for name in names
+        where name.hasPrefix(shareTempFilePrefix) && name.hasSuffix(".\(shareTempFileExtension)") {
+            do {
+                try fileManager.removeItem(at: temporaryDirectory.appendingPathComponent(name))
+            } catch {
+                removedAll = false
             }
         }
-        defaults.set(true, forKey: legacyCleanupDoneKey)
+        // 다 지웠을 때만 기록한다. 남은 파일이 있으면 다음 시작 때 다시 훑는다.
+        if removedAll {
+            defaults.set(true, forKey: legacyCleanupDoneKey)
+        }
     }
 }
