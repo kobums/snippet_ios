@@ -27,6 +27,7 @@ enum ShareCardRenderer {
         background: ShareCardBackground
     ) -> URL? {
         guard let image = render(mode: mode, background: background) else { return nil }
+        removeStaleShareTempFiles()
         return saveTempPNG(image)
     }
 
@@ -38,7 +39,9 @@ enum ShareCardRenderer {
         return renderer.uiImage
     }
 
-    /// 렌더링된 UIImage를 temp 디렉토리에 PNG 파일로 저장한 뒤 URL을 반환한다.
+    /// 렌더링된 UIImage를 공유용 임시 폴더(tmp/Share)에 PNG 파일로 저장한 뒤 URL을 반환한다.
+    /// 저장만 한다. 지난 공유에서 남은 파일은 공유를 시작할 때 호출부가
+    /// `removeStaleShareTempFiles()`로 한 번 정리한다.
     /// 메모 내보내기처럼 같은 초에 여러 장을 저장해도 서로 덮어쓰지 않게 파일 이름에 UUID 앞부분을 붙인다.
     /// - Parameters:
     ///   - image: 저장할 UIImage.
@@ -47,53 +50,57 @@ enum ShareCardRenderer {
     /// - Returns: 저장 파일 URL. 실패 시 nil.
     static func saveTempPNG(_ image: UIImage, pageNumber: Int? = nil) -> URL? {
         guard let data = image.pngData() else { return nil }
-        // 공유를 새로 시작할 때(한 장 공유, 여러 장의 첫 장) 지난 공유에서 남은 파일을 지운다.
-        // 공유 버튼은 누를 때마다 새로 렌더링하고, 새 저장은 이전 공유 시트가 닫힌 뒤에만 일어나므로
-        // 쓰는 중인 파일은 지우지 않는다. 둘째 장부터는 같은 묶음이라 다시 훑지 않는다.
-        if pageNumber == nil || pageNumber == 1 {
-            removeSharedFiles(olderThan: staleShareFileAge)
-        }
-        let fileManager = FileManager.default
-        do {
-            try fileManager.createDirectory(at: shareDirectory, withIntermediateDirectories: true)
-        } catch {
-            return nil
-        }
+        let directory = shareTempDirectory
         let timestamp = Int(Date().timeIntervalSince1970)
         // 같은 초·같은 쪽 번호 안에서만 구분하면 되므로 UUID 앞 8자(32비트)면 충분하다.
         let uniqueSuffix = UUID().uuidString.prefix(8)
         let page = pageNumber.map { String(format: "_%03d", $0) } ?? ""
-        let url = shareDirectory
-            .appendingPathComponent("share_\(timestamp)\(page)_\(uniqueSuffix).png")
+        let url = directory.appendingPathComponent(
+            "\(shareTempFilePrefix)\(timestamp)\(page)_\(uniqueSuffix).\(shareTempFileExtension)"
+        )
         do {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             try data.write(to: url)
             return url
         } catch {
+            #if DEBUG
+            print("ShareCardRenderer: 공유 이미지를 저장하지 못함 – \(error)")
+            #endif
             return nil
         }
     }
 
     // MARK: - 임시 파일 정리
+    //
+    // iOS는 tmp를 언제 비울지 보장하지 않아서 1080×1350 PNG가 공유할 때마다 쌓이므로 직접 정리한다.
+    // 지우는 기준은 언제나 "만든 지 shareTempFileGracePeriod가 지난 파일"이다.
+    // - 공유 시트에 넘긴 파일은 방금 만든 것이라 기준에 걸리지 않는다.
+    //   이 앱은 창이 하나뿐(UIApplicationSceneManifest 없음)이라 시트가 떠 있는 동안 다른 공유를 시작할 수 없고,
+    //   캘린더처럼 표지를 받은 뒤 저장하는 경우에도 떠 있는 시트의 파일은 기준 시간 안에 있다.
+    //   여러 창 지원(UIApplicationSupportsMultipleScenes)을 켜면 다른 창에 오래 떠 있는 시트를 다시 따져야 한다.
+    // - 시트가 닫힌 뒤에도 받는 쪽(공유 확장, AirDrop 수락 대기 등)이 파일을 마저 읽을 여유를 둔다.
 
-    /// 공유용 임시 PNG를 모아 두는 폴더(tmp/Share). iOS는 tmp를 언제 비울지 보장하지 않아서
-    /// 1080×1350 PNG가 공유할 때마다 쌓이므로 직접 정리한다.
-    private static var shareDirectory: URL {
-        FileManager.default.temporaryDirectory.appendingPathComponent("Share", isDirectory: true)
+    private static let shareTempDirectoryName = "Share"
+    private static let shareTempFilePrefix = "share_"
+    private static let shareTempFileExtension = "png"
+    private static let shareTempFileGracePeriod: TimeInterval = 10 * 60
+    /// 예전 버전이 tmp 바로 아래에 남긴 공유 파일을 지웠는지. 한 번만 훑으려고 기록한다.
+    private static let legacyCleanupDoneKey = "shareTempLegacyCleanupDone"
+
+    /// 공유용 임시 PNG를 모아 두는 폴더(tmp/Share).
+    private static var shareTempDirectory: URL {
+        FileManager.default.temporaryDirectory
+            .appendingPathComponent(shareTempDirectoryName, isDirectory: true)
     }
 
-    /// 새 공유를 시작할 때 이보다 오래된 공유 파일은 지난 공유에서 남은 것으로 보고 지운다.
-    /// 시트가 닫힌 뒤에도 받는 쪽(공유 확장 등)이 파일을 마저 읽을 여유를 두려고 바로 지우지 않는다.
-    /// 그보다 최근 파일은 다음 공유나 다음 앱 시작 때 지워진다.
-    private static let staleShareFileAge: TimeInterval = 10 * 60
-
-    /// 공유 폴더에서 수정 시각이 `age`초보다 오래된 파일을 지운다. `0`이면 모두 지운다.
-    static func removeSharedFiles(olderThan age: TimeInterval) {
+    /// 공유를 시작할 때 한 번 부른다. 지난 공유에서 남은 파일 중 유예 시간이 지난 것을 지운다.
+    static func removeStaleShareTempFiles() {
         let fileManager = FileManager.default
         guard let urls = try? fileManager.contentsOfDirectory(
-            at: shareDirectory,
+            at: shareTempDirectory,
             includingPropertiesForKeys: [.contentModificationDateKey]
         ) else { return }
-        let cutoff = Date().addingTimeInterval(-age)
+        let cutoff = Date().addingTimeInterval(-shareTempFileGracePeriod)
         for url in urls {
             let modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?
                 .contentModificationDate ?? .distantPast
@@ -103,15 +110,20 @@ enum ShareCardRenderer {
         }
     }
 
-    /// 앱을 시작할 때 부른다. 이때는 공유 시트가 떠 있을 수 없으므로 공유 파일을 모두 지운다.
-    /// 예전 버전이 tmp 바로 아래에 남긴 `share_*.png`도 함께 지운다.
-    static func removeAllSharedFiles() {
-        removeSharedFiles(olderThan: 0)
+    /// 앱을 시작할 때 부른다. 공유 직후 앱이 꺼졌다 다시 켜진 경우에도 받는 쪽의 여유를 지키려고
+    /// 공유 때와 같은 기준으로 지운다. 예전 위치(tmp 바로 아래)의 `share_*.png`는 처음 한 번만 모두 지운다.
+    static func cleanUpShareTempFilesAtLaunch() {
+        removeStaleShareTempFiles()
+        let defaults = UserDefaults.standard
+        guard !defaults.bool(forKey: legacyCleanupDoneKey) else { return }
         let fileManager = FileManager.default
-        let tmp = fileManager.temporaryDirectory
-        guard let names = try? fileManager.contentsOfDirectory(atPath: tmp.path) else { return }
-        for name in names where name.hasPrefix("share_") && name.hasSuffix(".png") {
-            try? fileManager.removeItem(at: tmp.appendingPathComponent(name))
+        let temporaryDirectory = fileManager.temporaryDirectory
+        if let names = try? fileManager.contentsOfDirectory(atPath: temporaryDirectory.path) {
+            for name in names
+            where name.hasPrefix(shareTempFilePrefix) && name.hasSuffix(".\(shareTempFileExtension)") {
+                try? fileManager.removeItem(at: temporaryDirectory.appendingPathComponent(name))
+            }
         }
+        defaults.set(true, forKey: legacyCleanupDoneKey)
     }
 }

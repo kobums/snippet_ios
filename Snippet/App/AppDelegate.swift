@@ -36,8 +36,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             if ReadingTimer.peekPersistedSession() == nil {
                 ReadingActivityController.shared.cleanupOrphans()
             }
-            // 지난 실행에서 공유하고 남은 임시 PNG 정리(이때는 공유 시트가 떠 있을 수 없다).
-            ShareCardRenderer.removeAllSharedFiles()
+            // 지난 실행에서 공유하고 남은 임시 PNG 정리.
+            ShareCardRenderer.cleanUpShareTempFilesAtLaunch()
         }
         return true
     }
