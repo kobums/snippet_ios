@@ -47,17 +47,71 @@ enum ShareCardRenderer {
     /// - Returns: 저장 파일 URL. 실패 시 nil.
     static func saveTempPNG(_ image: UIImage, pageNumber: Int? = nil) -> URL? {
         guard let data = image.pngData() else { return nil }
+        // 공유를 새로 시작할 때(한 장 공유, 여러 장의 첫 장) 지난 공유에서 남은 파일을 지운다.
+        // 공유 버튼은 누를 때마다 새로 렌더링하고, 새 저장은 이전 공유 시트가 닫힌 뒤에만 일어나므로
+        // 쓰는 중인 파일은 지우지 않는다. 둘째 장부터는 같은 묶음이라 다시 훑지 않는다.
+        if pageNumber == nil || pageNumber == 1 {
+            removeSharedFiles(olderThan: staleShareFileAge)
+        }
+        let fileManager = FileManager.default
+        do {
+            try fileManager.createDirectory(at: shareDirectory, withIntermediateDirectories: true)
+        } catch {
+            return nil
+        }
         let timestamp = Int(Date().timeIntervalSince1970)
         // 같은 초·같은 쪽 번호 안에서만 구분하면 되므로 UUID 앞 8자(32비트)면 충분하다.
         let uniqueSuffix = UUID().uuidString.prefix(8)
         let page = pageNumber.map { String(format: "_%03d", $0) } ?? ""
-        let url = FileManager.default.temporaryDirectory
+        let url = shareDirectory
             .appendingPathComponent("share_\(timestamp)\(page)_\(uniqueSuffix).png")
         do {
             try data.write(to: url)
             return url
         } catch {
             return nil
+        }
+    }
+
+    // MARK: - 임시 파일 정리
+
+    /// 공유용 임시 PNG를 모아 두는 폴더(tmp/Share). iOS는 tmp를 언제 비울지 보장하지 않아서
+    /// 1080×1350 PNG가 공유할 때마다 쌓이므로 직접 정리한다.
+    private static var shareDirectory: URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent("Share", isDirectory: true)
+    }
+
+    /// 새 공유를 시작할 때 이보다 오래된 공유 파일은 지난 공유에서 남은 것으로 보고 지운다.
+    /// 시트가 닫힌 뒤에도 받는 쪽(공유 확장 등)이 파일을 마저 읽을 여유를 두려고 바로 지우지 않는다.
+    /// 그보다 최근 파일은 다음 공유나 다음 앱 시작 때 지워진다.
+    private static let staleShareFileAge: TimeInterval = 10 * 60
+
+    /// 공유 폴더에서 수정 시각이 `age`초보다 오래된 파일을 지운다. `0`이면 모두 지운다.
+    static func removeSharedFiles(olderThan age: TimeInterval) {
+        let fileManager = FileManager.default
+        guard let urls = try? fileManager.contentsOfDirectory(
+            at: shareDirectory,
+            includingPropertiesForKeys: [.contentModificationDateKey]
+        ) else { return }
+        let cutoff = Date().addingTimeInterval(-age)
+        for url in urls {
+            let modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?
+                .contentModificationDate ?? .distantPast
+            if modified <= cutoff {
+                try? fileManager.removeItem(at: url)
+            }
+        }
+    }
+
+    /// 앱을 시작할 때 부른다. 이때는 공유 시트가 떠 있을 수 없으므로 공유 파일을 모두 지운다.
+    /// 예전 버전이 tmp 바로 아래에 남긴 `share_*.png`도 함께 지운다.
+    static func removeAllSharedFiles() {
+        removeSharedFiles(olderThan: 0)
+        let fileManager = FileManager.default
+        let tmp = fileManager.temporaryDirectory
+        guard let names = try? fileManager.contentsOfDirectory(atPath: tmp.path) else { return }
+        for name in names where name.hasPrefix("share_") && name.hasSuffix(".png") {
+            try? fileManager.removeItem(at: tmp.appendingPathComponent(name))
         }
     }
 }
