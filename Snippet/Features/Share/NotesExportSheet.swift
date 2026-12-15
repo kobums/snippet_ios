@@ -163,6 +163,7 @@ enum NotesExportRenderer {
     ) -> [URL] {
         let pages = NotesPageSplitter.split(text)
         var urls: [URL] = []
+        ShareCardRenderer.removeStaleShareTempFiles()
 
         for (i, page) in pages.enumerated() {
             let card = NotesShareCardView(

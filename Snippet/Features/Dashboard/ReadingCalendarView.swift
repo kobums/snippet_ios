@@ -135,6 +135,7 @@ struct ReadingCalendarView: View {
                 totalPages: totalPages
             )
             guard let image = ShareCardRenderer.renderImage(view) else { return nil }
+            ShareCardRenderer.removeStaleShareTempFiles()
             return ShareCardRenderer.saveTempPNG(image)
         }
 
