@@ -177,7 +177,7 @@ enum NotesExportRenderer {
                 isDark: isDark
             )
             if let image = ShareCardRenderer.renderImage(card),
-               let url = ShareCardRenderer.saveTempPNG(image) {
+               let url = ShareCardRenderer.saveTempPNG(image, pageNumber: i + 1) {
                 urls.append(url)
             }
         }

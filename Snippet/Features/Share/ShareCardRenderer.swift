@@ -39,15 +39,20 @@ enum ShareCardRenderer {
     }
 
     /// 렌더링된 UIImage를 temp 디렉토리에 PNG 파일로 저장한 뒤 URL을 반환한다.
-    /// 메모 내보내기처럼 같은 초에 여러 장을 저장해도 서로 덮어쓰지 않게 파일 이름에 UUID를 붙인다.
-    /// - Parameter image: 저장할 UIImage.
+    /// 메모 내보내기처럼 같은 초에 여러 장을 저장해도 서로 덮어쓰지 않게 파일 이름에 UUID 앞부분을 붙인다.
+    /// - Parameters:
+    ///   - image: 저장할 UIImage.
+    ///   - pageNumber: 여러 장을 저장할 때의 1부터 세는 쪽 번호. 이름순으로 보여 주는 곳
+    ///     (파일 앱, AirDrop, 메일 첨부)에서도 순서가 지켜지도록 시각 바로 뒤에 3자리로 넣는다.
     /// - Returns: 저장 파일 URL. 실패 시 nil.
-    static func saveTempPNG(_ image: UIImage) -> URL? {
+    static func saveTempPNG(_ image: UIImage, pageNumber: Int? = nil) -> URL? {
         guard let data = image.pngData() else { return nil }
-        let ts = Int(Date().timeIntervalSince1970)
-        let id = UUID().uuidString.prefix(8)
+        let timestamp = Int(Date().timeIntervalSince1970)
+        // 같은 초·같은 쪽 번호 안에서만 구분하면 되므로 UUID 앞 8자(32비트)면 충분하다.
+        let uniqueSuffix = UUID().uuidString.prefix(8)
+        let page = pageNumber.map { String(format: "_%03d", $0) } ?? ""
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("share_\(ts)_\(id).png")
+            .appendingPathComponent("share_\(timestamp)\(page)_\(uniqueSuffix).png")
         do {
             try data.write(to: url)
             return url
